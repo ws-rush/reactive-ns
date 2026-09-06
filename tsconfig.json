@@ -9,6 +9,8 @@
     "noEmitHelpers": true,
     "noEmitOnError": true,
     "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "lib": ["ESNext", "dom"],
     "paths": {
       "~/*": ["./app/*"],

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@nativescript-community/react':
+        specifier: ^19.0.0
+        version: 19.0.0(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)
       '@nativescript/core':
         specifier: ~9.1.1
         version: 9.1.1
@@ -17,6 +20,24 @@ importers:
       '@valor/nativescript-websockets':
         specifier: ^2.0.3
         version: 2.0.3
+      dominative:
+        specifier: ^0.1.3
+        version: 0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2)
+      react:
+        specifier: ^19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: ^19.2.8
+        version: 19.2.8(react@19.2.8)
+      react-reconciler:
+        specifier: ^0.32.0
+        version: 0.32.0(react@19.2.8)
+      scheduler:
+        specifier: ^0.26.0
+        version: 0.26.0
+      undom-ng:
+        specifier: ^1.1.2
+        version: 1.1.2
     devDependencies:
       '@nativescript/android':
         specifier: 9.1.1
@@ -26,7 +47,13 @@ importers:
         version: 9.1.1
       '@nativescript/vite':
         specifier: ^8.0.4
-        version: 8.0.4(@types/node@26.4.1)(@vue/compiler-sfc@3.5.42)(jiti@2.7.0)(terser@5.51.2)
+        version: 8.0.4(@types/node@26.4.1)(@vue/compiler-sfc@3.5.42)(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))(terser@5.51.2)
+      '@types/react':
+        specifier: ^19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ^19.2.7
+        version: 19.2.7(@types/react@19.2.18)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -362,6 +389,14 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@nativescript-community/react@19.0.0':
+    resolution: {integrity: sha512-YVgy9QADIfGqq3GqHdzk8UpKxglqYwL0rD1K+5hLPZY/ad3xhDmhCbP1LqTxypvjlRWSa+lb9oDKEpVejlgR1A==}
+    peerDependencies:
+      '@nativescript/core': '>=8.6.2'
+      dominative: ^0.1.2
+      react: '>=19.0.0'
+      undom-ng: ^1.1.2
+
   '@nativescript/android@9.1.1':
     resolution: {integrity: sha512-oDWfVnQtgQ0ctbfFWSugqGEZnYVjls82FqlO5UbA9HNwTNqdP4gqWwqHR80WKQngrbxlRHYDIuYv5S9kQfKhcw==}
 
@@ -627,6 +662,14 @@ packages:
   '@types/node@26.4.1':
     resolution: {integrity: sha512-k97ENvZWtvA6yqz5/FS6a7duDgOPEeOQOc2iKS/nY6mX6qJUKtLnWzQS+Xj6tXweyj6ZcTAK2Qecetnvi9nCLA==}
 
+  '@types/react-dom@19.2.7':
+    resolution: {integrity: sha512-I8bPpDLcHBv1qiIiXDCy71Rt8eQDKJP0sMSWJphDdAcdqiJ1sGpZamavoEIRZmYzjia9LuEb2HlYdDpmoENpvQ==}
+    peerDependencies:
+      '@types/react': ^19.2.0
+
+  '@types/react@19.2.18':
+    resolution: {integrity: sha512-AnzbBERsrLKtk2XSfTbYRLjQPdy116Sty4q+T+Bp3IC4l6jNBvreVPAHmpq9qhXQM7CXZPjLVmGMw9sy+hxQ3w==}
+
   '@valor/nativescript-websockets@2.0.3':
     resolution: {integrity: sha512-gNmdgvRttQjOxnIMqdu4xmAU19IQkqMYbYUX/OGlicGkF67Yej4ShvRFPgVCzDa2zXCctlJVVqkgsj9ZHLl+zg==}
 
@@ -711,6 +754,9 @@ packages:
   css@3.0.0:
     resolution: {integrity: sha512-DG9pFfwOrzc+hawpmqX/dHYHJG+Bsdb0klhyi1sDneOgGOXy9wQIC8hzyVp1e4NRYDBdxcylvywPkkXCHAzTyQ==}
 
+  csstype@3.2.3:
+    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
     engines: {node: '>=6.0'}
@@ -727,6 +773,12 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  dominative@0.1.3:
+    resolution: {integrity: sha512-MGDB5HFb8u+pOanUMfz26yibMd0piiq0TDk1q4z7qJNGKQWMI1CKDaJh6H8dtLDBJoO1sjwC/5WPhBYHga27zQ==}
+    peerDependencies:
+      '@nativescript/core': '>=8.6.2'
+      undom-ng: ^1.1.2
 
   electron-to-chromium@1.5.422:
     resolution: {integrity: sha512-UvA/32XqrLDdZSn7Jllo1AYNcWji/G0d5M0GTViE7KoGBiMunw3a34Sb2KO4ZZyrSEhqsxFoVhWWJshdyfKqJA==}
@@ -938,6 +990,21 @@ packages:
     resolution: {integrity: sha512-RRuzqDtt5Y9h3quz5hWhK+TPnsmVs6WwSU6LkJMeY4HstUEDuYTG8UJSdawMRzmzAtV+KEoG8N3Qg2qLy5vM/A==}
     engines: {node: ^10 || ^12 || >=14}
 
+  react-dom@19.2.8:
+    resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
+    peerDependencies:
+      react: ^19.2.8
+
+  react-reconciler@0.32.0:
+    resolution: {integrity: sha512-2NPMOzgTlG0ZWdIf3qG+dcbLSoAc/uLfOwckc3ofy5sSK0pLJqnQLpUFxvGcN2rlXSjnVtGeeFLNimCQEj5gOQ==}
+    engines: {node: '>=0.10.0'}
+    peerDependencies:
+      react: ^19.1.0
+
+  react@19.2.8:
+    resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
+    engines: {node: '>=0.10.0'}
+
   readdirp@3.6.0:
     resolution: {integrity: sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==}
     engines: {node: '>=8.10.0'}
@@ -973,6 +1040,12 @@ packages:
     resolution: {integrity: sha512-btHMApW2bgolvClhRW8AlQJzgI9lUB3pPSofBQQT+E46GWvf9o0TVQ13SYv5riWZVFyPN+JNz3TKW9XhBlc10w==}
     engines: {node: '>=20.19.0'}
     hasBin: true
+
+  scheduler@0.26.0:
+    resolution: {integrity: sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA==}
+
+  scheduler@0.27.0:
+    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
 
   semver@6.3.1:
     resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
@@ -1020,6 +1093,9 @@ packages:
 
   undici-types@8.3.0:
     resolution: {integrity: sha512-j375ScV60dom+YkPFIfTLcOiPxkN/buHz5GobjLhixFuANaNs3C9l4GmrWqejgXWJ7BbJcFYpTEUkS1Ge8bpZQ==}
+
+  undom-ng@1.1.2:
+    resolution: {integrity: sha512-ZYKxr3cM2X4x4D+y1uo82fBHtOM8lNr5od/msdI2AI7YGCwrLkGt/ofOF0RlnDDF9f8gqqSbdMua1eoTc2LbYQ==}
 
   unicode-canonical-property-names-ecmascript@2.0.1:
     resolution: {integrity: sha512-dA8WbNeb2a6oQzAQ55YlT5vQAWGV9WXOsi3SskE3bcCdM0P4SDd+24zS/OCacdRq5BkdsRj9q3Pg6YyQoxIGqg==}
@@ -1407,6 +1483,14 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  '@nativescript-community/react@19.0.0(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)':
+    dependencies:
+      '@nativescript/core': 9.1.1
+      dominative: 0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2)
+      react: 19.2.8
+      react-reconciler: 0.32.0(react@19.2.8)
+      undom-ng: 1.1.2
+
   '@nativescript/android@9.1.1': {}
 
   '@nativescript/core@9.1.1':
@@ -1437,7 +1521,7 @@ snapshots:
       '@nativescript/types-android': 9.1.1
       '@nativescript/types-ios': 9.1.1
 
-  '@nativescript/vite@8.0.4(@types/node@26.4.1)(@vue/compiler-sfc@3.5.42)(jiti@2.7.0)(terser@5.51.2)':
+  '@nativescript/vite@8.0.4(@types/node@26.4.1)(@vue/compiler-sfc@3.5.42)(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))(terser@5.51.2)':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/generator': 7.29.8
@@ -1456,6 +1540,7 @@ snapshots:
       ws: 8.21.3
     optionalDependencies:
       '@vue/compiler-sfc': 3.5.42
+      react-reconciler: 0.32.0(react@19.2.8)
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -1608,6 +1693,14 @@ snapshots:
       undici-types: 8.3.0
     optional: true
 
+  '@types/react-dom@19.2.7(@types/react@19.2.18)':
+    dependencies:
+      '@types/react': 19.2.18
+
+  '@types/react@19.2.18':
+    dependencies:
+      csstype: 3.2.3
+
   '@valor/nativescript-websockets@2.0.3': {}
 
   '@vue/compiler-core@3.5.42':
@@ -1713,6 +1806,8 @@ snapshots:
       source-map: 0.6.1
       source-map-resolve: 0.6.0
 
+  csstype@3.2.3: {}
+
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
@@ -1720,6 +1815,11 @@ snapshots:
   decode-uri-component@0.2.2: {}
 
   detect-libc@2.1.2: {}
+
+  dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2):
+    dependencies:
+      '@nativescript/core': 9.1.1
+      undom-ng: 1.1.2
 
   electron-to-chromium@1.5.422: {}
 
@@ -1893,6 +1993,18 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
+  react-dom@19.2.8(react@19.2.8):
+    dependencies:
+      react: 19.2.8
+      scheduler: 0.27.0
+
+  react-reconciler@0.32.0(react@19.2.8):
+    dependencies:
+      react: 19.2.8
+      scheduler: 0.26.0
+
+  react@19.2.8: {}
+
   readdirp@3.6.0:
     dependencies:
       picomatch: 2.3.2
@@ -1949,6 +2061,10 @@ snapshots:
     optionalDependencies:
       '@parcel/watcher': 2.6.0
 
+  scheduler@0.26.0: {}
+
+  scheduler@0.27.0: {}
+
   semver@6.3.1: {}
 
   source-map-js@1.2.1: {}
@@ -1991,6 +2107,8 @@ snapshots:
 
   undici-types@8.3.0:
     optional: true
+
+  undom-ng@1.1.2: {}
 
   unicode-canonical-property-names-ecmascript@2.0.1: {}
 
