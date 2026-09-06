@@ -1,0 +1,24 @@
+[tools]
+android-sdk = "16.0"
+java = "17"
+rust = "latest"
+
+[env]
+ANDROID_AVD_HOME = { value = "{{ env.HOME }}/.config/.android/avd", tools = true }
+NDK_HOME = { value = "{{ env.ANDROID_HOME }}/ndk/28.2.13676358", tools = true }
+
+#[settings]
+#android-sdk = { ndk_version = "28.2.13676358" }
+
+# --- Android Emulator Commands ---
+# List available AVDs:
+#   mise exec -- emulator -list-avds
+#
+# Start the Google Play emulator:
+#   mise exec -- emulator -avd pixel_6_play
+#
+# Install a System Image (required before creating an AVD):
+#   mise exec -- sdkmanager "system-images;android-34;google_apis_playstore;x86_64"
+#
+# Create an AVD (replace names/images as needed):
+#   yes | mise exec -- avdmanager create avd -n "my_avd" -k "system-images;android-34;google_apis_playstore;x86_64" --device "pixel_6"
