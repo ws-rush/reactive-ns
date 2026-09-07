@@ -1,17 +1,20 @@
 import { defineConfig, mergeConfig } from 'vite';
 import { reactConfig } from '@nativescript/vite/react';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === 'development';
+  const reactDir = path.dirname(require.resolve('react/package.json'));
+  const reactDomDir = path.dirname(require.resolve('react-dom/package.json'));
   const reactTarget = path.resolve(
-    import.meta.dirname,
-    'node_modules/react',
+    reactDir,
     isDev ? 'cjs/react.development.js' : 'cjs/react.production.js'
   );
   const reactDomTarget = path.resolve(
-    import.meta.dirname,
-    'node_modules/react-dom',
+    reactDomDir,
     isDev ? 'cjs/react-dom.development.js' : 'cjs/react-dom.production.js'
   );
 

@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+shamefully-hoist: true
+
+onlyBuiltDependencies:
+  - '@nativescript/core'
+  - '@parcel/watcher'
+  - 'esbuild'
