@@ -18,6 +18,8 @@ declare module 'react' {
       actionbar: any;
       actionitem: any;
       navigationbutton: any;
+      prop: any;
+      keyprop: any;
       stacklayout: any;
       gridlayout: any;
       scrollview: any;
@@ -61,6 +63,8 @@ declare global {
       actionbar: any;
       actionitem: any;
       navigationbutton: any;
+      prop: any;
+      keyprop: any;
       stacklayout: any;
       gridlayout: any;
       scrollview: any;

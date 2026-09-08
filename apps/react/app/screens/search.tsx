@@ -27,23 +27,29 @@ export function Search({ frameId }: SearchProps) {
   );
 
   return (
-    <page onNavigatedTo={() => console.log('[search] navigatedTo')}>
-      <actionbar title="Search" />
-      <stacklayout class="p-20">
+    <page
+      onNavigatedTo={() => console.log('[search] navigatedTo')}
+      className="bg-[#fafafa] dark:bg-[#1a1a1a]"
+    >
+      <actionbar
+        title="Search"
+        className="bg-white dark:bg-[#212121] text-[#2b2b2b] dark:text-[#eeeeee]"
+      />
+      <stacklayout className="p-5">
         <textfield
           hint="Search primitives…"
           text={query}
           onTextChange={(args: any) => setQuery(args.value)}
-          class="m-b-15"
+          className="p-3 mb-4 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee]"
         />
         {results.length === 0 ? (
-          <label text="No matches" class="text-center m-t-15" />
+          <label text="No matches" className="text-center mt-4 text-[#777777] dark:text-[#aaaaaa]" />
         ) : (
           results.map((item) => (
             <button
               key={item.id}
               text={item.title}
-              class="m-b-10"
+              className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium"
               onTap={(args: any) => {
                 const frame = args?.object?.page?.frame || Frame.topmost();
                 frame.navigate({
