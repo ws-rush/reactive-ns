@@ -9,6 +9,10 @@ declare module 'react' {
     [customProp: string]: any;
   }
 
+  interface SVGAttributes<T> {
+    [customProp: string]: any;
+  }
+
   namespace JSX {
     interface IntrinsicElements {
       actionbar: any;

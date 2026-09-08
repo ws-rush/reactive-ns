@@ -1,6 +1,130 @@
-﻿@import '@nativescript/theme/css/core.css';
+@import '@nativescript/theme/css/core.css';
 @import '@nativescript/theme/css/default.css';
 
-Button.-primary {
+/* src/app.scss */
+
+/* applied when device is in light mode */
+.ns-light .bg-primary {
+  background-color: #fafafa;
+}
+.ns-light .bg-secondary {
+  background-color: #ffffff;
+}
+.ns-light .text-primary {
+  color: #2b2b2b;
+}
+.ns-light .text-secondary {
+  color: #777777;
+}
+
+/* applied when device is in dark mode */
+.ns-dark .bg-primary {
+  background-color: #1a1a1a;
+}
+.ns-dark .bg-secondary {
+  background-color: #2a2a2a;
+}
+.ns-dark .text-primary {
+  color: #eeeeee;
+}
+.ns-dark .text-secondary {
+  color: #aaaaaa;
+}
+
+/* ActionBar styling */
+ActionBar,
+actionbar {
+  background-color: #ffffff;
+  color: #2b2b2b;
+  text-align: center;
+}
+
+.action-bar-title {
   font-size: 18;
+  font-weight: 700;
+  color: #2b2b2b;
+  text-align: center;
+}
+
+.ns-dark ActionBar,
+.ns-dark actionbar {
+  background-color: #212121;
+  color: #eeeeee;
+}
+
+.ns-dark .action-bar-title {
+  color: #eeeeee;
+}
+
+/* Remove separator lines and padding/margin from ListView items */
+ListView,
+listview {
+  separator-color: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+ListView > *,
+listview > *,
+ListView ContentView,
+listview ContentView,
+ListView ContentView > *,
+listview ContentView > *,
+ListView > GridLayout,
+listview > GridLayout,
+ListView > StackLayout,
+listview > StackLayout {
+  padding: 0;
+  margin: 0;
+}
+
+/* Card styles matching original-design.png */
+.card {
+  background-color: #ffffff;
+  border-radius: 12;
+  box-shadow: 0 2 8 rgba(0, 0, 0, 0.12);
+  android-elevation: 3;
+  margin: 8;
+  padding: 0;
+}
+
+.ns-dark .card {
+  background-color: #2a2a2a;
+  box-shadow: 0 2 8 rgba(0, 0, 0, 0.5);
+  android-elevation: 3;
+}
+
+/* Rounded top corners for card photo */
+.card-image {
+  border-top-left-radius: 12;
+  border-top-right-radius: 12;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-radius: 12 12 0 0;
+}
+
+/* Card text body */
+.card-body {
+  padding: 12 16 16 16;
+}
+
+.card-title {
+  font-size: 17;
+  font-weight: 700;
+  color: #2b2b2b;
+  margin-bottom: 4;
+}
+
+.card-description {
+  font-size: 13;
+  color: #777777;
+  line-height: 1.3;
+}
+
+.ns-dark .card-title {
+  color: #eeeeee;
+}
+
+.ns-dark .card-description {
+  color: #aaaaaa;
 }
