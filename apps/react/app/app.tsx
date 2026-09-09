@@ -1,14 +1,7 @@
-import { Home } from './screens/home';
+import { NativeScriptRouterProvider } from './lib/router';
+import { router } from './router';
 
-/**
- * App root.
- * Renders the Home screen frame directly to match the single-page NativeFlix design.
- */
 export function App() {
-  return (
-    <frame id="home">
-      <Home frameId="home" />
-    </frame>
-  );
+  return <NativeScriptRouterProvider router={router} />;
 }
 

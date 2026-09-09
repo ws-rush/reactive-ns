@@ -1,57 +1,22 @@
-import { Frame } from '@nativescript/core';
-import { FlickModel } from '~/models/flick.model';
 import { FlickService } from '~/services/flick.service';
+import { Link } from '~/lib/router';
 
-interface MainProps {
-  frameId?: string;
-}
-
-export function Home({ frameId }: MainProps) {
+export function Home() {
   const flicks = FlickService.getFlicks();
 
-  // const goBack = (args?: any) => {
-  //   const frame = args?.object?.page?.frame || Frame.topmost();
-  //   if (frame?.canGoBack()) frame.goBack();
-  // };
-
-  // const onShare = () => {
-  //   console.log('[Home] Share clicked');
-  // };
-
   return (
-    <page
-      onNavigatedTo={() => console.log('[main] navigatedTo')}
-      className="bg-[#fafafa] dark:bg-[#1a1a1a]"
-    >
-      <actionbar
-        flat="true"
-        className="bg-white dark:bg-[#212121]"
+    <stacklayout height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+      <listview
+        separatorColor="transparent"
+        className="bg-[#fafafa] dark:bg-[#1a1a1a] p-0 m-0"
       >
-        {/* Left button: handled natively by dominative */}
-        {/* <navigationbutton text="Back" onTap={goBack} /> */}
-
-        {/* Custom Title View: mapped to actionBar.titleView via className */}
-        <prop className="titleView">
-          <label
-            text="NativeFlix"
-            className="text-lg font-bold text-[#3a3a3a] dark:text-[#eeeeee] text-center"
-            horizontalAlignment="center"
-            verticalAlignment="center"
-          />
-        </prop>
-
-        {/* Right action item: handled natively by dominative */}
-        {/* <actionitem text="Share" ios:position="right" onTap={onShare} /> */}
-      </actionbar>
-      <stacklayout height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
-        <listview
-          separatorColor="transparent"
-          className="bg-[#fafafa] dark:bg-[#1a1a1a] p-0 m-0"
-          onItemTap={(e: any) => console.log('Tapped:', e.index)}
-        >
-          {flicks.map((flick) => (
+        {flicks.map((flick) => (
+          <Link
+            key={flick.id}
+            to="/details/:id"
+            params={{ id: flick.id }}
+          >
             <gridlayout
-              key={flick.id}
               rows="190, auto"
               columns="*"
               className="mx-3 my-2 p-0 rounded-2xl bg-white dark:bg-[#2a2a2a] shadow-card dark:shadow-card-dark"
@@ -74,12 +39,11 @@ export function Home({ frameId }: MainProps) {
                 />
               </stacklayout>
             </gridlayout>
-          ))}
-        </listview>
-      </stacklayout>
-    </page>
+          </Link>
+        ))}
+      </listview>
+    </stacklayout>
   );
 }
 
-export const HomeScreen = Home;
-export default Home;
+

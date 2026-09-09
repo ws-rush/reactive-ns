@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import { Frame } from '@nativescript/core';
+import { Link } from '~/lib/router';
 
-interface SearchProps {
-  frameId?: string;
-}
-
-interface Item {
+export interface Item {
   id: number;
   title: string;
   description: string;
 }
 
-const allItems: Item[] = [
+export const allItems: Item[] = [
   { id: 1, title: 'Frame', description: 'A stack machine for pages — owns the backstack, one current page, transitions.' },
   { id: 2, title: 'Page', description: 'One screen: exactly one child view plus an ActionBar slot.' },
   { id: 3, title: 'TabView', description: 'Top-level navigation: which section am I in. No backstack involved.' },
@@ -19,7 +15,7 @@ const allItems: Item[] = [
   { id: 5, title: 'Modal', description: 'Lives outside every backstack — showing or closing one never touches any Frame.' },
 ];
 
-export function Search({ frameId }: SearchProps) {
+export function Search() {
   const [query, setQuery] = useState('');
 
   const results = allItems.filter((item) =>
@@ -27,44 +23,33 @@ export function Search({ frameId }: SearchProps) {
   );
 
   return (
-    <page
-      onNavigatedTo={() => console.log('[search] navigatedTo')}
-      className="bg-[#fafafa] dark:bg-[#1a1a1a]"
-    >
-      <actionbar
-        title="Search"
-        className="bg-white dark:bg-[#212121] text-[#2b2b2b] dark:text-[#eeeeee]"
-      />
+    <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
       <stacklayout className="p-5">
         <textfield
           hint="Search primitives…"
           text={query}
-          onTextChange={(args: any) => setQuery(args.value)}
+          onTextChange={(args: any) => setQuery(args.value || '')}
           className="p-3 mb-4 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee]"
         />
         {results.length === 0 ? (
           <label text="No matches" className="text-center mt-4 text-[#777777] dark:text-[#aaaaaa]" />
         ) : (
           results.map((item) => (
-            <button
+            <Link
               key={item.id}
-              text={item.title}
-              className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium"
-              onTap={(args: any) => {
-                const frame = args?.object?.page?.frame || Frame.topmost();
-                frame.navigate({
-                  moduleName: 'screens/details',
-                  context: { item },
-                  transition: { name: 'slide' },
-                });
-              }}
-            />
+              to="/details/:id"
+              params={{ id: item.id }}
+            >
+              <button
+                text={item.title}
+                className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium text-left"
+              />
+            </Link>
           ))
         )}
       </stacklayout>
-    </page>
+    </scrollview>
   );
 }
 
-export const SearchScreen = Search;
-export default Search;
+
