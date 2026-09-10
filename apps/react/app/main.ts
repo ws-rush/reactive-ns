@@ -1,26 +1,51 @@
 import './lib/svg';
 import { Application } from '@nativescript/core';
 import { document } from 'dominative';
-import { render } from '@nativescript-community/react';
+import {
+  refreshModuleFrames,
+  render,
+} from '@nativescript-community/react';
 import { onHmrUpdate } from '@nativescript/vite/hmr/shared/runtime/hooks';
 import { App } from './app';
+
+type ScreenModule = { default?: unknown };
+type ScreenLoader = () => Promise<ScreenModule>;
+
+const screenModules = import.meta.glob('./screens/**/*.tsx', {
+  eager: true,
+}) as Record<string, ScreenModule>;
+const screenLoaders = import.meta.glob('./screens/**/*.tsx') as Record<
+  string,
+  ScreenLoader
+>;
+
+function registerScreen(path: string, module: ScreenModule) {
+  if (typeof module.default !== 'function') {
+    throw new Error(
+      `[navigation] ${path} must default-export a React screen component.`,
+    );
+  }
+
+  const moduleName = path.replace(/^\.\//, '').replace(/\.tsx$/, '');
+  (globalThis as any).registerModule(moduleName, () => module);
+}
+
+for (const [path, module] of Object.entries(screenModules)) {
+  registerScreen(path, module);
+}
 
 let dispose: (() => void) | undefined;
 
 function mount() {
-  if (dispose) {
-    try {
-      dispose();
-    } catch (_) {}
-    dispose = undefined;
-    try {
-      while (document.body && document.body.firstChild) {
-        document.body.removeChild(document.body.firstChild);
-      }
-    } catch (_) {}
+  dispose?.();
+  dispose = undefined;
+
+  while (document.body?.firstChild) {
+    document.body.removeChild(document.body.firstChild);
   }
+
   if (document.body) {
-    document.body.actionBarHidden = false;
+    document.body.actionBarHidden = true;
   }
   dispose = render(App, document.body);
 }
@@ -32,92 +57,19 @@ try {
       return document;
     },
   });
-} catch (_) {}
-
-import { router } from './router';
-
-const screenModules = import.meta.glob('./screens/**/*.{tsx,ts,jsx,js}');
-
-async function loadScreenModule(screenName: string, changedId?: string) {
-  // 1. Try finding by matching changedId or screenName in import.meta.glob
-  for (const [pattern, loader] of Object.entries(screenModules)) {
-    const normalizedPattern = pattern.replace(/^\.\//, ''); // 'screens/details.tsx'
-    if (
-      (changedId && (changedId.endsWith(normalizedPattern) || changedId.includes(normalizedPattern.replace(/\.[^.]+$/, '')))) ||
-      pattern.toLowerCase().includes(`/screens/${screenName.toLowerCase()}.`)
-    ) {
-      return await (loader as () => Promise<any>)();
-    }
-  }
-
-  // 2. Fallback: dynamic import by relative specifier
-  try {
-    return await import(`./screens/${screenName}.tsx`);
-  } catch (err) {
-    console.warn(`[ns-react-hmr] dynamic import failed for screen ${screenName}:`, err);
-    return null;
-  }
-}
-
-function resolveScreenComponent(mod: any, screenName: string) {
-  if (!mod) return null;
-  if (typeof mod.default === 'function') {
-    return mod.default;
-  }
-  if (typeof mod[screenName] === 'function') {
-    return mod[screenName];
-  }
-  const pascal = screenName.charAt(0).toUpperCase() + screenName.slice(1);
-  if (typeof mod[pascal] === 'function') {
-    return mod[pascal];
-  }
-  for (const key of Object.keys(mod)) {
-    if (key.toLowerCase() === screenName.toLowerCase() && typeof mod[key] === 'function') {
-      return mod[key];
-    }
-  }
-  for (const key of Object.keys(mod)) {
-    if (/^[A-Z]/.test(key) && typeof mod[key] === 'function') {
-      return mod[key];
-    }
-  }
-  return null;
+} catch (error) {
+  console.warn('[ns-react] Application was already running:', error);
 }
 
 if (typeof __DEV__ !== 'undefined' && __DEV__) {
-  onHmrUpdate(async (payload: any) => {
+  onHmrUpdate(async () => {
     try {
-      const changed: string[] = payload?.changedIds || [];
-      console.log('[ns-react-hmr] files changed:', changed);
-
-      for (const id of changed) {
-        const match = id.match(/screens\/([a-zA-Z0-9_-]+)/);
-        if (match) {
-          const screenName = match[1];
-          console.log(`[ns-react-hmr] reloading screen: ${screenName}`);
-          try {
-            const mod = await loadScreenModule(screenName, id);
-            if (mod) {
-              const comp = resolveScreenComponent(mod, screenName);
-              const routeKey = Object.keys(router.routes).find(
-                (key) => key.toLowerCase() === screenName.toLowerCase()
-              );
-              if (comp && routeKey && router.routes[routeKey]) {
-                router.routes[routeKey].component = comp;
-                console.log(`[ns-react-hmr] successfully updated router.routes.${routeKey}.component`);
-              } else {
-                console.warn(`[ns-react-hmr] could not resolve component for route '${screenName}' in mod:`, Object.keys(mod));
-              }
-            }
-          } catch (err) {
-            console.error(`[ns-react-hmr] failed to reload screen ${screenName}:`, err);
-          }
-        }
+      for (const [path, load] of Object.entries(screenLoaders)) {
+        registerScreen(path, await load());
       }
-
-      mount();
-    } catch (err) {
-      console.error('[ns-react-hmr] update error:', err);
+      refreshModuleFrames();
+    } catch (error) {
+      console.error('[ns-react-hmr] update error:', error);
     }
   }, 'react-root');
 }

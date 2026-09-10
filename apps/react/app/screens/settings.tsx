@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Application } from '@nativescript/core';
+import { Application, Frame } from '@nativescript/core';
 import { document } from 'dominative';
-import { useRouter } from '../lib/router';
+import { Header } from '../components/header';
+import { BottomNavigation } from '../components/bottom-navigation';
 import IconUserLinear from '~icons/vuesax-linear/user';
 import IconNotificationLinear from '~icons/vuesax-linear/notification';
 import IconMoonLinear from '~icons/vuesax-linear/moon';
@@ -13,9 +14,10 @@ import IconInfoCircleLinear from '~icons/vuesax-linear/info-circle';
 import IconArrowRight1Linear from '~icons/vuesax-linear/arrow-right-1';
 
 export function Settings() {
-  const router = useRouter();
   const [notifications, setNotifications] = useState(true);
-  const [isDark, setIsDark] = useState(() => Application.systemAppearance() === 'dark');
+  const [isDark, setIsDark] = useState(
+    () => Application.primaryWindow?.systemAppearance() === 'dark'
+  );
   const [autoplay, setAutoplay] = useState(true);
   const [wifiOnly, setWifiOnly] = useState(false);
   const [biometrics, setBiometrics] = useState(false);
@@ -37,7 +39,9 @@ export function Settings() {
           ? `${current} ns-dark`.trim()
           : current.replace(/\bns-dark\b/g, '').trim();
       }
-    } catch (_) {}
+    } catch {
+      // Theme classes are best-effort on platforms without a DOM classList bridge.
+    }
   };
 
   const handleClearCache = () => {
@@ -45,13 +49,18 @@ export function Settings() {
   };
 
   return (
-    <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+    <page>
+      <Header title="Settings" />
+      <gridlayout rows="*, auto" height="100%">
+        <scrollview row="0" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
       <stacklayout className="px-4 py-4">
         {/* User Profile Card */}
         <gridlayout
           columns="auto, *, auto"
           className="p-4 rounded-2xl bg-white dark:bg-[#2a2a2a] shadow-card dark:shadow-card-dark mb-5 items-center"
-          onTap={() => router.navigate('/settings/account')}
+          onTap={() =>
+            Frame.topmost()?.navigate({ moduleName: 'screens/account' })
+          }
         >
           <flexboxlayout
             col="0"
@@ -244,7 +253,9 @@ export function Settings() {
           <gridlayout
             columns="auto, *, auto"
             className="p-3.5 items-center"
-            onTap={() => router.navigate('/settings/account')}
+            onTap={() =>
+              Frame.topmost()?.navigate({ moduleName: 'screens/account' })
+            }
           >
             <flexboxlayout
               col="0"
@@ -321,7 +332,14 @@ export function Settings() {
             />
           </gridlayout>
         </stacklayout>
-      </stacklayout>
-    </scrollview>
+          </stacklayout>
+        </scrollview>
+        <gridlayout row="1">
+          <BottomNavigation currentTab="settings" />
+        </gridlayout>
+      </gridlayout>
+    </page>
   );
 }
+
+export default Settings;

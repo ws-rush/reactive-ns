@@ -4,21 +4,23 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@nativescript-community/react@19.0.0':
+    hash: fa120c8167cdc1688ff64558bc89f3a14721d730235f61c0dac6a1a5dbfbf96c
+    path: patches/@nativescript-community__react@19.0.0.patch
+  '@nativescript/vite@8.0.4':
+    hash: 886433b3a4346c5709d472509f28e1bc4464b2662210bfe5c0dcc12d3f101f70
+    path: patches/@nativescript__vite@8.0.4.patch
+
 importers:
 
   .: {}
 
   apps/react:
     dependencies:
-      '@nanostores/react':
-        specifier: ^2.0.1
-        version: 2.0.1(nanostores@1.5.3)(react@19.2.8)
-      '@nanostores/router':
-        specifier: ^1.1.0
-        version: 1.1.0(nanostores@1.5.3)
       '@nativescript-community/react':
         specifier: ^19.0.0
-        version: 19.0.0(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)
+        version: 19.0.0(patch_hash=fa120c8167cdc1688ff64558bc89f3a14721d730235f61c0dac6a1a5dbfbf96c)(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)
       '@nativescript-community/ui-svg':
         specifier: ^0.2.24
         version: 0.2.24
@@ -31,9 +33,6 @@ importers:
       dominative:
         specifier: ^0.1.3
         version: 0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2)
-      nanostores:
-        specifier: ^1.5.3
-        version: 1.5.3
       react:
         specifier: ^19.2.8
         version: 19.2.8
@@ -61,7 +60,7 @@ importers:
         version: 9.1.1
       '@nativescript/vite':
         specifier: ^8.0.4
-        version: 8.0.4(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))
+        version: 8.0.4(patch_hash=886433b3a4346c5709d472509f28e1bc4464b2662210bfe5c0dcc12d3f101f70)(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))
       '@types/react':
         specifier: ^19.2.18
         version: 19.2.18
@@ -696,19 +695,6 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
-
-  '@nanostores/react@2.0.1':
-    resolution: {integrity: sha512-txbZTd+7/hnO7FhtF8Pmr+cu0ThdCuCnOyEEh0DsEM2Hp9PfOa5EY4uj3wpZpypSzp5BuqDgf2AxVAKoUIWOFQ==}
-    engines: {node: ^22.0.0 || ^24.0.0 || >=26.0.0}
-    peerDependencies:
-      nanostores: ^1.2.0
-      react: '>=18.0.0'
-
-  '@nanostores/router@1.1.0':
-    resolution: {integrity: sha512-C0PyfI/4R+d6w53SBFiYzGWowsMZgVeC/7lox59g3KzhcpgvgCheYA0DlBH46z5BdgBZ3qLIlNIttGs9Kl9Wzg==}
-    engines: {node: ^20.0.0 || >=22.0.0}
-    peerDependencies:
-      nanostores: ^0.9.0 || ^0.10.0 || ^0.11.0 || ^1.0.0
 
   '@nativescript-community/arraybuffers@1.1.5':
     resolution: {integrity: sha512-Tcvb8Y+i71UUHiOd59KZefP1UmOXDYKg/Oy2KGf1CgPH7i0TlosBxYJwwczq2csuuKYG4Bde//K+I/soym+8eg==}
@@ -1483,10 +1469,6 @@ packages:
     resolution: {integrity: sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
-
-  nanostores@1.5.3:
-    resolution: {integrity: sha512-rQLB6eV4f2AW/n3L0JmwCROpaisYy9EDEADvEFSd1C/qG8hB6O5TPlh9A791JRbJr4CnMQBzptDcvD9OR1+6WA==}
-    engines: {node: ^20.0.0 || >=22.0.0}
 
   node-addon-api@7.1.1:
     resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
@@ -2525,18 +2507,9 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@nanostores/react@2.0.1(nanostores@1.5.3)(react@19.2.8)':
-    dependencies:
-      nanostores: 1.5.3
-      react: 19.2.8
-
-  '@nanostores/router@1.1.0(nanostores@1.5.3)':
-    dependencies:
-      nanostores: 1.5.3
-
   '@nativescript-community/arraybuffers@1.1.5': {}
 
-  '@nativescript-community/react@19.0.0(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)':
+  '@nativescript-community/react@19.0.0(patch_hash=fa120c8167cdc1688ff64558bc89f3a14721d730235f61c0dac6a1a5dbfbf96c)(@nativescript/core@9.1.1)(dominative@0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2))(react@19.2.8)(undom-ng@1.1.2)':
     dependencies:
       '@nativescript/core': 9.1.1
       dominative: 0.1.3(@nativescript/core@9.1.1)(undom-ng@1.1.2)
@@ -2589,7 +2562,7 @@ snapshots:
       '@nativescript/types-android': 9.1.1
       '@nativescript/types-ios': 9.1.1
 
-  '@nativescript/vite@8.0.4(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))':
+  '@nativescript/vite@8.0.4(patch_hash=886433b3a4346c5709d472509f28e1bc4464b2662210bfe5c0dcc12d3f101f70)(jiti@2.7.0)(react-reconciler@0.32.0(react@19.2.8))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/generator': 7.29.8
@@ -3163,8 +3136,6 @@ snapshots:
   ms@2.1.3: {}
 
   nanoid@3.3.18: {}
-
-  nanostores@1.5.3: {}
 
   node-addon-api@7.1.1:
     optional: true

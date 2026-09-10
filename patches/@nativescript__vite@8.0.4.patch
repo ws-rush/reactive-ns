@@ -1,0 +1,51 @@
+diff --git a/hmr/server/deps-bundle.js b/hmr/server/deps-bundle.js
+index 9c925aa3d06555612f303d6204efb8302598c18d..df155b7a59d36be147fff5dc88763905622d1fa8 100644
+--- a/hmr/server/deps-bundle.js
++++ b/hmr/server/deps-bundle.js
+@@ -440,23 +440,26 @@ function createDepsAngularLinkerPlugin(projectRoot) {
+ }
+ // ============================================================================
+ // Disk cache — same shape as the core bundle cache (node_modules/.ns-vite).
+-// The key covers the lockfile (dependency identity), the full entry set
+-// (recorded + vendor-seeded), defines, and the vite package version. Opt out
+-// with `NS_DEPS_BUNDLE_NO_DISK_CACHE=1`.
++// The key covers the nearest project/workspace lockfile (dependency identity),
++// the full entry set (recorded + vendor-seeded), defines, and the vite package
++// version. Opt out with `NS_DEPS_BUNDLE_NO_DISK_CACHE=1`.
+ // ============================================================================
+-const DEPS_BUNDLE_DISK_CACHE_SCHEMA = 4;
++const DEPS_BUNDLE_DISK_CACHE_SCHEMA = 5;
+ function isDepsBundleDiskCacheDisabled(env = process.env) {
+     const v = env.NS_DEPS_BUNDLE_NO_DISK_CACHE;
+     return v === '1' || v === 'true';
+ }
+-function lockfileFingerprint(projectRoot) {
+-    for (const name of ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb']) {
+-        const file = path.join(projectRoot, name);
+-        try {
+-            const st = statSync(file);
+-            return `${name}:${st.mtimeMs}:${st.size}`;
++function lockfileFingerprint(projectRoot, workspaceRoot) {
++    const roots = [...new Set([projectRoot, workspaceRoot].filter(Boolean).map((root) => path.resolve(root)))];
++    for (const root of roots) {
++        for (const name of ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb']) {
++            const file = path.join(root, name);
++            try {
++                const contents = readFileSync(file);
++                return `${file}:${createHash('sha1').update(contents).digest('hex')}`;
++            }
++            catch { }
+         }
+-        catch { }
+     }
+     return 'none';
+ }
+@@ -593,7 +596,7 @@ export async function generateDepsBundle(options) {
+             flavor: flavor ?? '',
+             defines,
+             entryKeys: entries.map((e) => e.key).sort(),
+-            lockfile: lockfileFingerprint(projectRoot),
++            lockfile: lockfileFingerprint(projectRoot, workspaceRoot),
+             vitePackageVersion: getVitePackageVersion(),
+         });
+         const cached = tryLoadDepsBundleFromDisk(projectRoot, String(platform), cacheKey);

@@ -1,4 +1,4 @@
-import React, {
+import {
   useEffect,
   useRef,
   useState,
@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 import { reconciler } from '@nativescript-community/react';
 import { document } from 'dominative';
-import { Screen, CoreTypes, type PanGestureEventData } from '@nativescript/core';
+import { Frame, Screen, CoreTypes, type PanGestureEventData } from '@nativescript/core';
 
 /**
  * Creates a React portal targeting a dominative host node.
@@ -65,7 +65,7 @@ export function BottomSheetModal({
   const currentHeightRef = useRef(mediumHeight);
   currentHeightRef.current = sheetHeight;
 
-  // Mount overlay container into the top-level root layout using dominative
+  // Mount the overlay into the current routed Page, above its screen content.
   useEffect(() => {
     if (!isOpen) {
       setContainer(null);
@@ -73,8 +73,9 @@ export function BottomSheetModal({
       return;
     }
 
-    // Target the root gridlayout inside document.body.content or document.body
-    const target = (document.body as any)?.content || document.body;
+    const target = Frame.topmost()?.currentPage?.content
+      ?? (document.body as any)?.content
+      ?? document.body;
     if (!target) return;
 
     const overlay = document.createElement('GridLayout');
@@ -98,7 +99,9 @@ export function BottomSheetModal({
         if (overlay.parentNode) {
           (overlay.parentNode as any).removeChild(overlay);
         }
-      } catch (_) {}
+      } catch {
+        // The Page may already have been removed by a native back navigation.
+      }
     };
   }, [isOpen, mediumHeight]);
 

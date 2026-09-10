@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { useRouter, Link } from '../lib/router';
+import { Frame } from '@nativescript/core';
+import { Header } from '../components/header';
 import IconUserBold from '~icons/vuesax-bold/user';
 import IconSmsLinear from '~icons/vuesax-linear/sms';
 import IconCallLinear from '~icons/vuesax-linear/call';
 import IconKeyLinear from '~icons/vuesax-linear/key';
 import IconShieldTickLinear from '~icons/vuesax-linear/shield-tick';
 import IconVerifyLinear from '~icons/vuesax-linear/verify';
-import IconArrowLeft1Linear from '~icons/vuesax-linear/arrow-left-1';
 
 export function Account() {
-  const router = useRouter();
   const [name, setName] = useState('Alex Morgan');
   const [email, setEmail] = useState('alex.morgan@reactive.dev');
   const [phone, setPhone] = useState('+1 (555) 234-5678');
@@ -22,7 +21,13 @@ export function Account() {
   };
 
   return (
-    <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+    <page>
+      <Header
+        title="Account Details"
+        showBack
+        fallbackModuleName="screens/settings"
+      />
+      <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
       <stacklayout className="px-4 py-4">
 
         {/* Profile Avatar Card */}
@@ -159,13 +164,24 @@ export function Account() {
         />
 
         {/* Back to Settings button */}
-        <Link back fallbackTo="/settings">
-          <button
-            text="Back to Settings"
-            className="p-3.5 mb-6 rounded-xl bg-gray-200 dark:bg-[#2a2a2a] text-[#333333] dark:text-[#dddddd] font-semibold text-center"
-          />
-        </Link>
-      </stacklayout>
-    </scrollview>
+        <button
+          text="Back to Settings"
+          onTap={() => {
+            const frame = Frame.topmost();
+            if (frame?.canGoBack()) frame.goBack();
+            else
+              frame?.navigate({
+                moduleName: 'screens/settings',
+                clearHistory: true,
+                animated: false,
+              });
+          }}
+          className="p-3.5 mb-6 rounded-xl bg-gray-200 dark:bg-[#2a2a2a] text-[#333333] dark:text-[#dddddd] font-semibold text-center"
+        />
+        </stacklayout>
+      </scrollview>
+    </page>
   );
 }
+
+export default Account;

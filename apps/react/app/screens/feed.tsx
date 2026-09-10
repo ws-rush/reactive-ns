@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Frame } from '@nativescript/core';
 import { FlickService } from '~/services/flick.service';
-import { Link } from '~/lib/router';
+import { Header } from '~/components/header';
+import { BottomNavigation } from '~/components/bottom-navigation';
 import IconHeartLinear from '~icons/vuesax-linear/heart';
 import IconHeartBold from '~icons/vuesax-bold/heart';
 import IconStarBold from '~icons/vuesax-bold/star';
@@ -28,7 +30,10 @@ export function Feed() {
   });
 
   return (
-    <gridlayout rows="auto, *" height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+    <page>
+      <Header title="Feed" showSearch />
+      <gridlayout rows="*, auto" height="100%">
+        <gridlayout row="0" rows="auto, *" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
       {/* Feed Category Filter Chips */}
       <scrollview row="0" orientation="horizontal" scrollBarIndicatorVisible={false} className="px-3 py-2.5">
         <stacklayout orientation="horizontal">
@@ -87,14 +92,16 @@ export function Feed() {
             className="bg-[#fafafa] dark:bg-[#1a1a1a] p-0 m-0"
           >
             {flicks.map((flick) => (
-              <Link
+              <gridlayout
                 key={flick.id}
-                to="/details/:id"
-                params={{ id: flick.id }}
-              >
-                <gridlayout
-                  rows="190, auto"
-                  columns="*"
+                rows="190, auto"
+                columns="*"
+                onTap={() =>
+                  Frame.topmost()?.navigate({
+                    moduleName: 'screens/details',
+                    context: { id: flick.id },
+                  })
+                }
                   className="mx-3 my-2 p-0 rounded-2xl bg-white dark:bg-[#2a2a2a] shadow-card dark:shadow-card-dark"
                 >
                   <image
@@ -112,7 +119,7 @@ export function Feed() {
                       <flexboxlayout className="flex-row items-center">
                         <contentview
                           className="mr-2.5 p-1"
-                          onTap={(e: any) => {
+                          onTap={() => {
                             toggleFavorite(flick.id);
                             return false;
                           }}
@@ -132,12 +139,18 @@ export function Feed() {
                       className="text-[16.5px] text-[#808080] dark:text-[#aaaaaa] leading-[1.3]"
                     />
                   </stacklayout>
-                </gridlayout>
-              </Link>
+              </gridlayout>
             ))}
           </listview>
         )}
+          </gridlayout>
+        </gridlayout>
+        <gridlayout row="1">
+          <BottomNavigation currentTab="feed" />
+        </gridlayout>
       </gridlayout>
-    </gridlayout>
+    </page>
   );
 }
+
+export default Feed;

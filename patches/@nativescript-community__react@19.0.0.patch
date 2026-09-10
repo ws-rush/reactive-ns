@@ -1,0 +1,311 @@
+diff --git a/index.d.ts b/index.d.ts
+index 582449226fc1d870f07b96275ff81f97414aea71..370fa24ef24ac08fd2bd53a1ec7f91fbc6149b50 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -25,5 +25,8 @@ export function render(element: ReactNode | ComponentType<any>, container: AnyNo
+ /** Boot a NativeScript React app (Application.run + initial mount). */
+ export function startReactApp(options: StartReactAppOptions): void;
+ 
++/** Replace each mounted module screen without remounting its native Frame. */
++export function refreshModuleFrames(): void;
++
+ /** The underlying react-reconciler instance (advanced use). */
+ export const reconciler: any;
+diff --git a/src/host-config.js b/src/host-config.js
+index 23d645c09c81419348459a0896d54f7627244980..c877939c04185432189aab6bc8e4eff7ad550abf 100644
+--- a/src/host-config.js
++++ b/src/host-config.js
+@@ -137,12 +137,12 @@ export const hostConfig = {
+   hideInstance(instance) {
+     try {
+       instance.style.visibility = 'collapse';
+-    } catch (e) {}
++    } catch {}
+   },
+   unhideInstance(instance) {
+     try {
+       instance.style.visibility = 'visible';
+-    } catch (e) {}
++    } catch {}
+   },
+   hideTextInstance(textInstance) {
+     textInstance.nodeValue = '';
+diff --git a/src/index.js b/src/index.js
+index 06026c5a1f42d291edc0c7e5c2eb68fa0b81e108..5082a5b991b8726cb7ae259c7f8844bf89e587d4 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
++export { refreshModuleFrames } from './runtime-frame.js';
+ export * from './renderer.js';
+diff --git a/src/props.js b/src/props.js
+index 83741fedb1a22663aed7278ed9cb78e35b63a225..3d6b3cd78ab91b5061a09775d24ae05d3eb6a324 100644
+--- a/src/props.js
++++ b/src/props.js
+@@ -60,7 +60,7 @@ const setStyle = (node, value) => {
+       // NS view style props are camelCase, matching React's style keys, so a
+       // direct assign works.
+       Object.assign(node.style, value);
+-    } catch (e) {
++    } catch {
+       // Some style keys may be unsupported on a given native view; ignore.
+     }
+   }
+diff --git a/src/renderer.js b/src/renderer.js
+index c9a7f2b69af103aee8c155b2c3f924de644dba50..d160f9da08e1374d0b66fcbda828beccf683e6a7 100644
+--- a/src/renderer.js
++++ b/src/renderer.js
+@@ -25,7 +25,7 @@ const injectDevTools = () => {
+       version: '19',
+       rendererPackageName: '@nativescript-community/react',
+     });
+-  } catch (e) {
++  } catch {
+     // DevTools hook absent on device — non-fatal.
+   }
+ };
+diff --git a/src/runtime-frame.js b/src/runtime-frame.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..85d1e51bbfc6caebe567e37c3c34fbab10e6d6c0
+--- /dev/null
++++ b/src/runtime-frame.js
+@@ -0,0 +1,240 @@
++import React, {
++  useCallback,
++  useLayoutEffect,
++  useRef,
++  useState,
++} from 'react';
++import { PageBase } from '@nativescript/core';
++
++const RUNTIME_KEY = Symbol.for('nativescript.community.react.runtime');
++const PAGE_ENTRY_ID = Symbol('reactModuleFrameEntry');
++const runtime = globalThis[RUNTIME_KEY] ?? (globalThis[RUNTIME_KEY] = {});
++runtime.frames ??= new Set();
++
++export function refreshModuleFrames() {
++  for (const refresh of [...runtime.frames]) refresh();
++}
++
++if (!runtime.createElement) runtime.createElement = React.createElement;
++const nativeCreateElement = runtime.createElement;
++
++function toNavigationEntry(value) {
++  return typeof value === 'string' ? { moduleName: value } : value;
++}
++
++function loadScreen(moduleName) {
++  const module = globalThis.loadModule?.(moduleName);
++  const Screen = module?.default;
++  if (typeof Screen !== 'function') {
++    throw new Error(
++      `[navigation] "${moduleName}" must default-export a React screen component.`,
++    );
++  }
++  return Screen;
++}
++
++function screenProps(context) {
++  return context && typeof context === 'object' && !Array.isArray(context)
++    ? context
++    : context === undefined
++      ? {}
++      : { context };
++}
++
++function setRef(ref, value) {
++  if (typeof ref === 'function') ref(value);
++  else if (ref) ref.current = value;
++}
++
++/** Runtime implementation for an intrinsic React <frame>. */
++function RuntimeFrame({
++  defaultPage,
++  children,
++  onNavigatedTo,
++  ref: externalRef,
++  ...frameProps
++}) {
++  const frameRef = useRef(null);
++  const patchRef = useRef(null);
++  const entriesRef = useRef([]);
++  const pendingRef = useRef([]);
++  const nextId = useRef(0);
++  const initialized = useRef(false);
++  const [entries, setEntries] = useState([]);
++  const [frameReady, setFrameReady] = useState(false);
++
++  const queueModule = useCallback((entry, replace) => {
++    const id = ++nextId.current;
++    const mounted = {
++      id,
++      Screen: loadScreen(entry.moduleName),
++      context: entry.context,
++      navigationEntry: entry,
++    };
++
++    pendingRef.current.push({ id, entry, replace });
++    const next = entry.clearHistory
++      ? [mounted]
++      : replace
++        ? [...entriesRef.current.slice(0, -1), mounted]
++        : [...entriesRef.current, mounted];
++
++    entriesRef.current = next;
++    setEntries(next);
++  }, []);
++
++  const restoreFrame = useCallback(() => {
++    const patch = patchRef.current;
++    if (!patch) return;
++
++    if (patch.frame.navigate === patch.navigate) {
++      patch.frame.navigate = patch.originalNavigate;
++    }
++    if (patch.frame.replacePage === patch.replacePage) {
++      patch.frame.replacePage = patch.originalReplacePage;
++    }
++    if (patch.frame.__dominative_onInsertChild === patch.insertChild) {
++      patch.frame.__dominative_onInsertChild = patch.originalInsertChild;
++    }
++    patchRef.current = null;
++  }, []);
++
++  const setFrame = useCallback(
++    (frame) => {
++      restoreFrame();
++      frameRef.current = frame;
++      setRef(externalRef, frame);
++      if (!frame) {
++        setFrameReady(false);
++        return;
++      }
++
++      const originalNavigate = frame.navigate;
++      const originalReplacePage = frame.replacePage;
++      const originalInsertChild = frame.__dominative_onInsertChild;
++      const nativeNavigate = originalNavigate.bind(frame);
++      const nativeReplacePage = originalReplacePage.bind(frame);
++
++      const navigate = (value) => {
++        const entry = toNavigationEntry(value);
++        if (!entry?.moduleName) return nativeNavigate(value);
++        queueModule(entry, false);
++      };
++      const replacePage = (value) => {
++        const entry = toNavigationEntry(value);
++        if (!entry?.moduleName) return nativeReplacePage(value);
++        queueModule(entry, true);
++      };
++      const insertChild = (child, ref) => {
++        const pending = pendingRef.current.shift();
++        if (!pending) {
++          return originalInsertChild.call(frame, child, ref);
++        }
++        if (!(child instanceof PageBase)) {
++          throw new Error(
++            '[navigation] A module screen must return a <page> root element.',
++          );
++        }
++
++        Object.defineProperty(child, PAGE_ENTRY_ID, { value: pending.id });
++        const nativeEntry = { ...pending.entry, create: () => child };
++        if (pending.replace) nativeReplacePage(nativeEntry);
++        else nativeNavigate(nativeEntry);
++      };
++
++      frame.navigate = navigate;
++      frame.replacePage = replacePage;
++      frame.__dominative_onInsertChild = insertChild;
++      patchRef.current = {
++        frame,
++        navigate,
++        replacePage,
++        insertChild,
++        originalNavigate,
++        originalReplacePage,
++        originalInsertChild,
++      };
++      setFrameReady(true);
++    },
++    [externalRef, queueModule, restoreFrame],
++  );
++
++  const handleNavigatedTo = useCallback(
++    (args) => {
++      onNavigatedTo?.(args);
++      if (!args.isBack) return;
++
++      const id = args.entry?.resolvedPage?.[PAGE_ENTRY_ID];
++      const index = entriesRef.current.findIndex((entry) => entry.id === id);
++      if (index < 0) return;
++
++      const next = entriesRef.current.slice(0, index + 1);
++      entriesRef.current = next;
++      setEntries(next);
++    },
++    [onNavigatedTo],
++  );
++
++  useLayoutEffect(() => {
++    if (!frameReady || initialized.current || !defaultPage) return;
++    initialized.current = true;
++
++    if (typeof defaultPage === 'string') {
++      frameRef.current.navigate({
++        moduleName: defaultPage,
++        clearHistory: true,
++        animated: false,
++      });
++    } else {
++      frameRef.current.navigate(defaultPage);
++    }
++  }, [defaultPage, frameReady]);
++
++  useLayoutEffect(() => restoreFrame, [restoreFrame]);
++
++  useLayoutEffect(() => {
++    const refresh = () => {
++      const current = entriesRef.current[entriesRef.current.length - 1];
++      if (!current) return;
++
++      queueModule(
++        {
++          ...current.navigationEntry,
++          clearHistory: false,
++          animated: false,
++        },
++        true,
++      );
++    };
++
++    runtime.frames.add(refresh);
++    return () => runtime.frames.delete(refresh);
++  }, [queueModule]);
++
++  const modulePages = entries.map(({ id, Screen, context }) =>
++    nativeCreateElement(Screen, { ...screenProps(context), key: id }),
++  );
++  const declaredChildren = Array.isArray(children)
++    ? children
++    : children == null
++      ? []
++      : [children];
++
++  return nativeCreateElement(
++    'frame',
++    { ...frameProps, ref: setFrame, onNavigatedTo: handleNavigatedTo },
++    ...declaredChildren,
++    ...modulePages,
++  );
++}
++
++runtime.Frame = RuntimeFrame;
++if (!runtime.patchedCreateElement) {
++  runtime.patchedCreateElement = function createNativeScriptReactElement(
++    type,
++    ...args
++  ) {
++    return nativeCreateElement(type === 'frame' ? runtime.Frame : type, ...args);
++  };
++}
++React.createElement = runtime.patchedCreateElement;

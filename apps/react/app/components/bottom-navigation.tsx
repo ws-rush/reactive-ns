@@ -1,4 +1,4 @@
-import { useRouter, useRoute } from '../lib/router';
+import { Frame } from '@nativescript/core';
 import IconFeedBold from '~icons/vuesax-bold/document-text';
 import IconFeedLinear from '~icons/vuesax-linear/document-text';
 import IconSettingsBold from '~icons/vuesax-bold/setting-2';
@@ -8,21 +8,20 @@ export interface BottomNavigationProps {
   currentTab?: 'feed' | 'settings';
 }
 
-export function BottomNavigation({ currentTab }: BottomNavigationProps = {}) {
-  const router = useRouter();
-  const routeContext = useRoute();
+export function BottomNavigation({
+  currentTab = 'feed',
+}: BottomNavigationProps = {}) {
+  const isFeed = currentTab === 'feed';
+  const isSettings = currentTab === 'settings';
 
-  const activeTab = currentTab || (routeContext.route === 'settings' ? 'settings' : 'feed');
-  const isFeed = activeTab === 'feed';
-  const isSettings = activeTab === 'settings';
-
-  const handleTabPress = (tab: 'feed' | 'settings') => {
-    if (tab === activeTab) return;
-    if (tab === 'feed') {
-      router.navigate('/');
-    } else {
-      router.navigate('/settings');
+  const navigate = (moduleName: 'screens/feed' | 'screens/settings') => {
+    if (
+      (moduleName === 'screens/feed' && isFeed) ||
+      (moduleName === 'screens/settings' && isSettings)
+    ) {
+      return;
     }
+    Frame.topmost()?.navigate({ moduleName });
   };
 
   return (
@@ -32,10 +31,9 @@ export function BottomNavigation({ currentTab }: BottomNavigationProps = {}) {
       height={64}
       className="bg-white dark:bg-[#212121] border-t border-gray-200 dark:border-[#333333]"
     >
-      {/* Feed Tab */}
       <gridlayout
         col="0"
-        onTap={() => handleTabPress('feed')}
+        onTap={() => navigate('screens/feed')}
         className="items-center justify-center py-1"
       >
         <stacklayout horizontalAlignment="center" verticalAlignment="center" className="items-center">
@@ -55,10 +53,9 @@ export function BottomNavigation({ currentTab }: BottomNavigationProps = {}) {
         </stacklayout>
       </gridlayout>
 
-      {/* Settings Tab */}
       <gridlayout
         col="1"
-        onTap={() => handleTabPress('settings')}
+        onTap={() => navigate('screens/settings')}
         className="items-center justify-center py-1"
       >
         <stacklayout horizontalAlignment="center" verticalAlignment="center" className="items-center">

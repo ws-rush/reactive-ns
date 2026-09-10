@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Frame } from '@nativescript/core';
 import { FlickService } from '~/services/flick.service';
-import { useParams, Link } from '~/lib/router';
+import { Header } from '~/components/header';
 import { BottomSheetModal } from '~/components/bottom-sheet-modal';
 import IconMessageTextLinear from '~icons/vuesax-linear/message-text';
 import { allItems } from './search';
@@ -90,9 +91,11 @@ const DEFAULT_COMMENTS: Comment[] = [
   },
 ];
 
-export function Details() {
-  const { id } = useParams<{ id?: string }>();
+export interface DetailsProps {
+  id?: string | number;
+}
 
+export function Details({ id }: DetailsProps = {}) {
   const flick = id ? FlickService.getFlickById(Number(id)) : undefined;
   const searchItem = !flick && id ? allItems.find((i) => i.id === Number(id)) : undefined;
 
@@ -123,8 +126,11 @@ export function Details() {
   };
 
   return (
-    <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
-      <stacklayout className="p-5">
+    <page>
+      <Header title={item?.title || 'Details'} showBack />
+      <gridlayout rows="*" height="100%">
+        <scrollview row="0" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+          <stacklayout className="p-5">
         {flick?.image && (
           <image
             src={flick.image}
@@ -209,15 +215,24 @@ export function Details() {
           />
         </gridlayout>
 
-        <Link back fallbackTo="/">
-          <button
-            text="Go back"
-            className="mt-2 p-3 rounded-lg bg-blue-600 text-white font-semibold text-center"
-          />
-        </Link>
-      </stacklayout>
+        <button
+          text="Go back"
+          onTap={() => {
+            const frame = Frame.topmost();
+            if (frame?.canGoBack()) frame.goBack();
+            else
+              frame?.navigate({
+                moduleName: 'screens/feed',
+                clearHistory: true,
+                animated: false,
+              });
+          }}
+          className="mt-2 p-3 rounded-lg bg-blue-600 text-white font-semibold text-center"
+        />
+          </stacklayout>
+        </scrollview>
 
-      {/* Full-width Draggable Bottom Sheet Modal using createPortal */}
+        {/* Full-width Draggable Bottom Sheet Modal using createPortal */}
       <BottomSheetModal
         isOpen={isCommentsOpen}
         onClose={() => setIsCommentsOpen(false)}
@@ -298,11 +313,10 @@ export function Details() {
             </gridlayout>
           </gridlayout>
         )}
-      </BottomSheetModal>
-    </scrollview>
+        </BottomSheetModal>
+      </gridlayout>
+    </page>
   );
 }
 
-
-
-
+export default Details;

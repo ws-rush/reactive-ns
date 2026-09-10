@@ -1,11 +1,16 @@
-import { isIOS, isAndroid, Application, Color } from '@nativescript/core';
-import { router } from '../router';
+import {
+  isIOS,
+  isAndroid,
+  Application,
+  Color,
+  Frame,
+} from '@nativescript/core';
 
 export interface HeaderProps {
   title?: string;
   showBack?: boolean;
   showSearch?: boolean;
-  fallbackTo?: string;
+  fallbackModuleName?: string;
   onBack?: () => void;
 }
 
@@ -37,7 +42,9 @@ function configureAndroidNavigationButton(el: any) {
             resId = typedValue.resourceId;
           }
         }
-      } catch {}
+      } catch {
+        // The AppCompat theme attribute is optional; use the resource fallback below.
+      }
 
       // 2. Fallback to built-in abc_ic_ab_back_material or ic_arrow_back_black_24
       if (!resId) {
@@ -53,7 +60,7 @@ function configureAndroidNavigationButton(el: any) {
       }
 
       // Tint to match title text color (#3a3a3a in light mode, #eeeeee in dark mode)
-      const isDark = Application.systemAppearance() === 'dark';
+      const isDark = Application.primaryWindow?.systemAppearance() === 'dark';
       const color = new Color(isDark ? '#eeeeee' : '#3a3a3a').android;
       const navIcon = toolbar.getNavigationIcon?.();
       if (navIcon?.setTint) {
@@ -74,15 +81,20 @@ export function Header({
   title = 'NativeFlix',
   showBack = false,
   showSearch = false,
-  fallbackTo = '/',
+  fallbackModuleName = 'screens/feed',
   onBack,
 }: HeaderProps = {}) {
   const handleBack = () => {
-    if (onBack) {
-      onBack();
-    } else {
-      router.back(fallbackTo);
-    }
+    if (onBack) return onBack();
+
+    const frame = Frame.topmost();
+    if (frame?.canGoBack()) frame.goBack();
+    else
+      frame?.navigate({
+        moduleName: fallbackModuleName,
+        clearHistory: true,
+        animated: false,
+      });
   };
 
   return (
@@ -119,7 +131,9 @@ export function Header({
           text="Search"
           ios:position="right"
           android:position="actionBar"
-          onTap={() => router.navigate('/search')}
+          onTap={() =>
+            Frame.topmost()?.navigate({ moduleName: 'screens/search' })
+          }
         />
       )}
     </actionbar>

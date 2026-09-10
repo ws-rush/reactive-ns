@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from '~/lib/router';
+import { Frame } from '@nativescript/core';
+import { Header } from '~/components/header';
 
 export interface Item {
   id: number;
@@ -23,7 +24,9 @@ export function Search() {
   );
 
   return (
-    <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
+    <page>
+      <Header title="Search" showBack />
+      <scrollview height="100%" className="bg-[#fafafa] dark:bg-[#1a1a1a]">
       <stacklayout className="p-5">
         <textfield
           hint="Search primitives…"
@@ -35,21 +38,25 @@ export function Search() {
           <label text="No matches" className="text-center mt-4 text-[#777777] dark:text-[#aaaaaa]" />
         ) : (
           results.map((item) => (
-            <Link
+            <button
               key={item.id}
-              to="/details/:id"
-              params={{ id: item.id }}
-            >
-              <button
-                text={item.title}
-                className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium text-left"
-              />
-            </Link>
+              text={item.title}
+              onTap={() =>
+                Frame.topmost()?.navigate({
+                  moduleName: 'screens/details',
+                  context: { id: item.id },
+                })
+              }
+              className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium text-left"
+            />
           ))
         )}
-      </stacklayout>
-    </scrollview>
+        </stacklayout>
+      </scrollview>
+    </page>
   );
 }
+
+export default Search;
 
 
