@@ -52,7 +52,7 @@ async function loadScreenModule(screenName: string, changedId?: string) {
 
   // 2. Fallback: dynamic import by relative specifier
   try {
-    return await import(`./screens/${screenName}`);
+    return await import(`./screens/${screenName}.tsx`);
   } catch (err) {
     console.warn(`[ns-react-hmr] dynamic import failed for screen ${screenName}:`, err);
     return null;

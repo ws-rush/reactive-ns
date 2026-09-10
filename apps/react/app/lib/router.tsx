@@ -8,12 +8,19 @@ export type RouteHeader =
   | ComponentType<any>
   | ((ctx: NativeScriptPageActionBarContext) => ReactNode);
 
+export type RouteBottomNavigation =
+  | ReactNode
+  | ComponentType<any>
+  | ((ctx: NativeScriptPageActionBarContext) => ReactNode);
+
 export interface RouteDefinition {
   path: string;
   component: ComponentType<any>;
   header?: RouteHeader;
+  bottomNavigation?: RouteBottomNavigation;
   staticData?: {
     title?: string;
+    showBottomNav?: boolean;
     [key: string]: any;
   };
 }
@@ -104,6 +111,14 @@ export function createNativeScriptRouter<TRoutes extends Record<string, RouteDef
     navigate(toOrOptions: string | NavigateOptions, opts?: NavigateOptions) {
       if (typeof toOrOptions === 'string') {
         const replace = opts?.replace;
+        if (toOrOptions === '/feed') {
+          $store.open('/', replace);
+          return;
+        }
+        if (toOrOptions in options.routes) {
+          $store.open(options.routes[toOrOptions].path, replace);
+          return;
+        }
         $store.open(toOrOptions, replace);
       } else {
         const { to, params, search, replace } = toOrOptions;
@@ -127,6 +142,14 @@ export function createNativeScriptRouter<TRoutes extends Record<string, RouteDef
           }
           $store.open(resolved, replace);
         } else {
+          if (to === '/feed') {
+            $store.open('/', replace);
+            return;
+          }
+          if (to in options.routes) {
+            $store.open(options.routes[to].path, replace);
+            return;
+          }
           $store.open(to, replace);
         }
       }
@@ -186,15 +209,17 @@ const RouterContext = createContext<NativeScriptRouter<any> | null>(null);
 export interface NativeScriptRouterProviderProps {
   router: NativeScriptRouter<any>;
   actionBar?: (ctx: NativeScriptPageActionBarContext) => ReactNode;
+  bottomNavigation?: (ctx: NativeScriptPageActionBarContext) => ReactNode;
 }
 
 /**
- * Provider component that renders the current route and optional action bar.
+ * Provider component that renders the current route, optional action bar, and optional bottom navigation.
  * Matches the pattern used in @nativescript/tanstack-router/react.
  */
 export function NativeScriptRouterProvider({
   router,
   actionBar,
+  bottomNavigation,
 }: NativeScriptRouterProviderProps) {
   const current = useSyncExternalStore(
     router.subscribe,
@@ -235,10 +260,41 @@ export function NativeScriptRouterProvider({
     return null;
   };
 
+  const renderBottomNavigation = () => {
+    if (bottomNavigation) {
+      return bottomNavigation(actionBarContext);
+    }
+    const bottomNav = routeDef?.bottomNavigation;
+    if (!bottomNav) {
+      return null;
+    }
+    if (React.isValidElement(bottomNav)) {
+      return bottomNav.key ? bottomNav : React.cloneElement(bottomNav, { key: routeKey });
+    }
+    if (typeof bottomNav === 'function') {
+      return React.createElement(bottomNav as ComponentType<any>, {
+        key: routeKey,
+        ...actionBarContext,
+      });
+    }
+    return null;
+  };
+
+  const bottomNavElement = renderBottomNavigation();
+
   return (
     <RouterContext.Provider value={router}>
       {renderActionBar()}
-      {Component ? <Component /> : null}
+      <gridlayout rows={bottomNavElement ? '*, auto' : '*'} height="100%">
+        <gridlayout row="0">
+          {Component ? <Component /> : null}
+        </gridlayout>
+        {bottomNavElement && (
+          <gridlayout row="1">
+            {bottomNavElement}
+          </gridlayout>
+        )}
+      </gridlayout>
     </RouterContext.Provider>
   );
 }

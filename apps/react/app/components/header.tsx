@@ -5,6 +5,7 @@ export interface HeaderProps {
   title?: string;
   showBack?: boolean;
   showSearch?: boolean;
+  fallbackTo?: string;
   onBack?: () => void;
 }
 
@@ -73,13 +74,14 @@ export function Header({
   title = 'NativeFlix',
   showBack = false,
   showSearch = false,
+  fallbackTo = '/',
   onBack,
 }: HeaderProps = {}) {
   const handleBack = () => {
     if (onBack) {
       onBack();
     } else {
-      router.back();
+      router.back(fallbackTo);
     }
   };
 
