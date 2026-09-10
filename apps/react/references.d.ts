@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /// <reference path="./node_modules/@nativescript/types/index.d.ts" />
 import 'react';
 
@@ -52,6 +53,9 @@ declare module 'react' {
       tabviewitem: any;
       formattedstring: any;
       span: any;
+      svgview: any;
+      SVGView: any;
+      'ns-svg-view': any;
       [elemName: string]: any;
     }
   }
@@ -97,6 +101,9 @@ declare global {
       tabviewitem: any;
       formattedstring: any;
       span: any;
+      svgview: any;
+      SVGView: any;
+      'ns-svg-view': any;
       [elemName: string]: any;
     }
   }
