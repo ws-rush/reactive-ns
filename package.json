@@ -1,5 +1,5 @@
 {
-  "name": "reactive-nativescript-monorepo",
+  "name": "reactive-ns",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@10.10.0",
