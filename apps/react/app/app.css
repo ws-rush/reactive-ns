@@ -2,11 +2,24 @@
 
 @source './**/*.{css,xml,html,vue,svelte,ts,tsx}';
 
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Regular";
+  --font-ibm-plex-arabic: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Regular";
+  --font-ibm-plex-arabic-light: "IBM Plex Sans Arabic Light", "IBMPlexSansArabic-Light";
+  --font-ibm-plex-arabic-medium: "IBM Plex Sans Arabic Medium", "IBMPlexSansArabic-Medium";
+  --font-ibm-plex-arabic-semibold: "IBM Plex Sans Arabic SemiBold", "IBMPlexSansArabic-SemiBold";
+  --font-ibm-plex-arabic-bold: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Bold";
+}
+
 @custom-variant dark (&:is(.ns-dark *));
 @custom-variant android (&:is(.ns-android *));
 @custom-variant ios (&:is(.ns-ios *));
 
 @layer base {
+  page,
+  Page {
+    font-family: var(--font-ibm-plex-arabic);
+  }
   *,
   ::after,
   ::before,
