@@ -9,6 +9,8 @@ import {
 import { reconciler } from '@nativescript-community/react';
 import { document } from 'dominative';
 import { Frame, Screen, CoreTypes, type PanGestureEventData } from '@nativescript/core';
+import IconArrowUp1Linear from '~icons/vuesax-linear/arrow-up-1';
+import IconArrowDownLinear from '~icons/vuesax-linear/arrow-down';
 
 /**
  * Creates a React portal targeting a dominative host node.
@@ -313,20 +315,56 @@ export function BottomSheetModal({
             </stacklayout>
 
             {/* Expand / Collapse toggle button */}
-            <button
+            <gridlayout
               col="1"
-              text={isExpanded ? '⤓ Collapse' : '⤒ Expand'}
-              className="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-transparent px-2.5 py-1 mr-1"
+              columns="auto, auto"
+              verticalAlignment="center"
+              height={32}
               onTap={() => (isExpanded ? collapse() : expand())}
-            />
+              className="mr-2 px-3 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50"
+            >
+              {isExpanded ? (
+                <IconArrowDownLinear
+                  col="0"
+                  width={14}
+                  height={14}
+                  verticalAlignment="center"
+                  className="text-blue-600 dark:text-blue-400 mr-1.5"
+                />
+              ) : (
+                <IconArrowUp1Linear
+                  col="0"
+                  width={14}
+                  height={14}
+                  verticalAlignment="center"
+                  className="text-blue-600 dark:text-blue-400 mr-1.5"
+                />
+              )}
+              <label
+                col="1"
+                text={isExpanded ? 'Collapse' : 'Expand'}
+                verticalAlignment="center"
+                className="text-xs font-semibold text-blue-600 dark:text-blue-400"
+              />
+            </gridlayout>
 
             {/* Close button */}
-            <button
+            <gridlayout
               col="2"
-              text="✕"
-              className="text-base font-bold text-gray-400 dark:text-gray-300 bg-transparent px-2 py-1"
+              width={32}
+              height={32}
+              verticalAlignment="center"
+              horizontalAlignment="center"
+              className="rounded-full bg-gray-100 dark:bg-[#2c2c2c] border border-gray-200/60 dark:border-[#383838]"
               onTap={animateDismiss}
-            />
+            >
+              <label
+                text="✕"
+                verticalAlignment="center"
+                horizontalAlignment="center"
+                className="text-xs font-bold text-gray-500 dark:text-gray-400 text-center"
+              />
+            </gridlayout>
           </gridlayout>
         </stacklayout>
 

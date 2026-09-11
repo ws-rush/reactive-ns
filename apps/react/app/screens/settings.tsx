@@ -230,16 +230,28 @@ export function Settings() {
                 className="text-xs text-[#808080] dark:text-[#aaaaaa] mt-0.5"
               />
             </stacklayout>
-            <button
+            <gridlayout
               col="2"
-              text={cacheCleared ? 'Cleaned' : 'Clear 128 MB'}
+              height={32}
+              verticalAlignment="center"
               onTap={handleClearCache}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-lg ${
+              className={`px-3 rounded-lg ${
                 cacheCleared
-                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-gray-100 dark:bg-[#383838] text-gray-700 dark:text-gray-200'
+                  ? 'bg-emerald-100 dark:bg-emerald-950'
+                  : 'bg-gray-100 dark:bg-[#383838]'
               }`}
-            />
+            >
+              <label
+                text={cacheCleared ? 'Cleaned' : 'Clear 128 MB'}
+                verticalAlignment="center"
+                horizontalAlignment="center"
+                className={`text-xs font-semibold text-center ${
+                  cacheCleared
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-gray-700 dark:text-gray-200'
+                }`}
+              />
+            </gridlayout>
           </gridlayout>
         </stacklayout>
 

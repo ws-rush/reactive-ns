@@ -38,17 +38,22 @@ export function Search() {
           <label text="No matches" className="text-center mt-4 text-[#777777] dark:text-[#aaaaaa]" />
         ) : (
           results.map((item) => (
-            <button
+            <gridlayout
               key={item.id}
-              text={item.title}
               onTap={() =>
                 Frame.topmost()?.navigate({
                   moduleName: 'screens/details',
                   context: { id: item.id },
                 })
               }
-              className="mb-2.5 p-3 rounded-lg bg-white dark:bg-[#2a2a2a] text-[#2b2b2b] dark:text-[#eeeeee] font-medium text-left"
-            />
+              className="mb-2.5 p-3.5 rounded-lg bg-white dark:bg-[#2a2a2a]"
+            >
+              <label
+                text={item.title}
+                verticalAlignment="center"
+                className="text-[#2b2b2b] dark:text-[#eeeeee] font-medium"
+              />
+            </gridlayout>
           ))
         )}
         </stacklayout>

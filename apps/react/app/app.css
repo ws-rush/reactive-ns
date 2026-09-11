@@ -33,6 +33,11 @@
     padding: 0;
     margin: 0;
   }
+  button,
+  Button {
+    android-elevation: 0;
+    vertical-align: middle;
+  }
 }
 
 @utility elevation-1 {

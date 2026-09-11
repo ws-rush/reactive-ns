@@ -119,11 +119,19 @@ export function Account() {
                 className="text-xs text-[#808080] dark:text-[#aaaaaa] mt-0.5"
               />
             </stacklayout>
-            <button
+            <gridlayout
               col="2"
-              text="Change"
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-[#383838] text-gray-700 dark:text-gray-200"
-            />
+              height={32}
+              verticalAlignment="center"
+              className="px-3 rounded-lg bg-gray-100 dark:bg-[#383838]"
+            >
+              <label
+                text="Change"
+                verticalAlignment="center"
+                horizontalAlignment="center"
+                className="text-xs font-semibold text-gray-700 dark:text-gray-200 text-center"
+              />
+            </gridlayout>
           </gridlayout>
 
           <stacklayout className="h-[1px] bg-[#f0f0f0] dark:bg-[#333333] ml-14 mr-3" />
@@ -155,17 +163,26 @@ export function Account() {
         </stacklayout>
 
         {/* Save button & feedback */}
-        <button
-          text={saved ? '✓ Changes Saved!' : 'Save Changes'}
+        <gridlayout
+          height={48}
+          verticalAlignment="center"
           onTap={handleSave}
-          className={`p-3.5 mb-3 rounded-xl font-bold text-center text-white ${
+          className={`mb-3 rounded-xl ${
             saved ? 'bg-emerald-600' : 'bg-blue-600'
           }`}
-        />
+        >
+          <label
+            text={saved ? '✓ Changes Saved!' : 'Save Changes'}
+            verticalAlignment="center"
+            horizontalAlignment="center"
+            className="font-bold text-center text-white text-base"
+          />
+        </gridlayout>
 
         {/* Back to Settings button */}
-        <button
-          text="Back to Settings"
+        <gridlayout
+          height={48}
+          verticalAlignment="center"
           onTap={() => {
             const frame = Frame.topmost();
             if (frame?.canGoBack()) frame.goBack();
@@ -176,8 +193,15 @@ export function Account() {
                 animated: false,
               });
           }}
-          className="p-3.5 mb-6 rounded-xl bg-gray-200 dark:bg-[#2a2a2a] text-[#333333] dark:text-[#dddddd] font-semibold text-center"
-        />
+          className="mb-6 rounded-xl bg-gray-200 dark:bg-[#2a2a2a]"
+        >
+          <label
+            text="Back to Settings"
+            verticalAlignment="center"
+            horizontalAlignment="center"
+            className="text-[#333333] dark:text-[#dddddd] font-semibold text-center text-base"
+          />
+        </gridlayout>
         </stacklayout>
       </scrollview>
     </page>

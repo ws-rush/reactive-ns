@@ -215,8 +215,10 @@ export function Details({ id }: DetailsProps = {}) {
           />
         </gridlayout>
 
-        <button
-          text="Go back"
+        <gridlayout
+          height={48}
+          verticalAlignment="center"
+          className="mt-2 rounded-xl bg-blue-600"
           onTap={() => {
             const frame = Frame.topmost();
             if (frame?.canGoBack()) frame.goBack();
@@ -227,8 +229,14 @@ export function Details({ id }: DetailsProps = {}) {
                 animated: false,
               });
           }}
-          className="mt-2 p-3 rounded-lg bg-blue-600 text-white font-semibold text-center"
-        />
+        >
+          <label
+            text="Go back"
+            verticalAlignment="center"
+            horizontalAlignment="center"
+            className="text-white font-semibold text-base text-center"
+          />
+        </gridlayout>
           </stacklayout>
         </scrollview>
 
@@ -300,16 +308,28 @@ export function Details({ id }: DetailsProps = {}) {
                 onTextChange={(e: any) => setNewCommentText(e.value || '')}
                 className="p-3 rounded-xl bg-gray-100 dark:bg-[#2c2c2c] text-[#2b2b2b] dark:text-[#eeeeee] mr-2 text-sm"
               />
-              <button
+              <gridlayout
                 col="1"
-                text="Post"
-                className={`px-4 py-3 rounded-xl font-semibold text-sm ${
-                  newCommentText.trim()
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-400'
-                }`}
+                verticalAlignment="center"
+                height={44}
                 onTap={handleAddComment}
-              />
+                className={`px-5 rounded-xl ${
+                  newCommentText.trim()
+                    ? 'bg-blue-600'
+                    : 'bg-gray-200 dark:bg-gray-700'
+                }`}
+              >
+                <label
+                  text="Post"
+                  verticalAlignment="center"
+                  horizontalAlignment="center"
+                  className={`font-semibold text-sm text-center ${
+                    newCommentText.trim()
+                      ? 'text-white'
+                      : 'text-gray-400 dark:text-gray-400'
+                  }`}
+                />
+              </gridlayout>
             </gridlayout>
           </gridlayout>
         )}
