@@ -49,3 +49,131 @@ index 9c925aa3d06555612f303d6204efb8302598c18d..df155b7a59d36be147fff5dc88763905
              vitePackageVersion: getVitePackageVersion(),
          });
          const cached = tryLoadDepsBundleFromDisk(projectRoot, String(platform), cacheKey);
+@@ -727,7 +727,8 @@
+ // per-module.
+ const CJS_EXPORT_ASSIGN_RE = /\bexports\.([$_\p{ID_Start}][$\p{ID_Continue}]*)\s*=/gu;
+ const CJS_DEFINE_PROPERTY_RE = /\bObject\.defineProperty\(\s*exports\s*,\s*["']([$_\p{ID_Start}][$\p{ID_Continue}]*)["']/gu;
+-function collectCjsExportInfo(code) {
++const CJS_FORWARD_REQUIRE_RE = /\bmodule\.exports\s*=\s*require\(\s*["']([^"']+)["']\s*\)/gu;
++function collectCjsExportInfo(code, absPath, platform, seen) {
+     const names = new Set();
+     let match;
+     while ((match = CJS_EXPORT_ASSIGN_RE.exec(code)) !== null)
+@@ -735,8 +736,28 @@
+     while ((match = CJS_DEFINE_PROPERTY_RE.exec(code)) !== null)
+         names.add(match[1]);
+     names.delete('__esModule');
+-    if (names.size === 0)
++    if (names.size === 0) {
++        const forwarded = Array.from(code.matchAll(CJS_FORWARD_REQUIRE_RE), (entry) => entry[1]);
++        if (forwarded.length > 0) {
++            const forwardedNames = new Set();
++            let hasDefault = false;
++            for (const spec of forwarded) {
++                if (!spec.startsWith('.'))
++                    return { names: null, hasDefault: false, opaqueCjs: true };
++                const target = resolveLocalReExportTarget(spec, absPath, platform);
++                if (!target)
++                    return { names: null, hasDefault: false, opaqueCjs: true };
++                const child = collectDepsModuleExportInfo(target, platform, seen);
++                if (child.names === null)
++                    return { names: null, hasDefault: false, opaqueCjs: true };
++                for (const name of child.names)
++                    forwardedNames.add(name);
++                hasDefault ||= child.hasDefault;
++            }
++            return { names: Array.from(forwardedNames).sort(), hasDefault };
++        }
+         return { names: null, hasDefault: false, opaqueCjs: true };
++    }
+     const hasDefault = names.delete('default');
+     return { names: Array.from(names).sort(), hasDefault };
+ }
+@@ -765,7 +786,7 @@
+         return { names: null, hasDefault: false };
+     }
+     if (!ESM_SYNTAX_RE.test(code))
+-        return collectCjsExportInfo(code);
++        return collectCjsExportInfo(code, absPath, platform, seen);
+     const names = new Set(extractDirectExportedNames(code));
+     let match;
+     const starAsRe = /\bexport\s+\*\s+as\s+([$_\p{ID_Start}][$\p{ID_Continue}]*)\s+from\s+["'][^"']+["']/gu;
+diff --git a/hmr/server/websocket-served-module-helpers.js b/hmr/server/websocket-served-module-helpers.js
+--- a/hmr/server/websocket-served-module-helpers.js
++++ b/hmr/server/websocket-served-module-helpers.js
+@@ -855,6 +855,41 @@
+         return code;
+     }
+ }
++function collectStaticCjsRequireSpecifiers(code) {
++    if (!code || !/\brequire\s*\(/.test(code)) {
++        return [];
++    }
++    try {
++        const ast = babelParse(code, {
++            sourceType: 'unambiguous',
++            plugins: MODULE_IMPORT_ANALYSIS_PLUGINS,
++        });
++        const specs = new Set();
++        const visit = (node) => {
++            if (!node || typeof node !== 'object')
++                return;
++            if (t.isCallExpression(node) && t.isIdentifier(node.callee, { name: 'require' }) && node.arguments.length === 1) {
++                const arg = node.arguments[0];
++                if (t.isStringLiteral(arg))
++                    specs.add(arg.value);
++            }
++            for (const value of Object.values(node)) {
++                if (Array.isArray(value)) {
++                    for (const child of value)
++                        visit(child);
++                }
++                else if (value && typeof value === 'object') {
++                    visit(value);
++                }
++            }
++        };
++        visit(ast);
++        return Array.from(specs);
++    }
++    catch {
++        return [];
++    }
++}
+ export function wrapCommonJsModuleForDevice(code, absolutePath) {
+     if (!code)
+         return code;
+@@ -904,10 +939,32 @@
+             const reExports = entries.map((name, i) => `__cjs_e${i} as ${name}`);
+             suffix += `${temps.join(' ')}\nexport { ${reExports.join(', ')} };\n`;
+         }
+-        const prelude = `var module = { exports: {} }; var exports = module.exports;\n` +
++        const staticRequires = collectStaticCjsRequireSpecifiers(code);
++        const staticImports = staticRequires
++            .map((spec, index) => `import * as __ns_cjs_import_${index} from ${JSON.stringify(spec)};`)
++            .join('\n');
++        const staticRequireEntries = staticRequires
++            .map((spec, index) => `__ns_cjs_static[${JSON.stringify(spec)}] = __ns_cjs_normalize(__ns_cjs_import_${index});`)
++            .join('\n');
++        const prelude = `${staticImports}${staticImports ? '\n' : ''}` +
++            `var __ns_cjs_normalize = function(mod) {\n` +
++            `  try {\n` +
++            `    if (mod && (typeof mod === 'object' || typeof mod === 'function') && mod.default !== undefined) {\n` +
++            `      var keys = Object.keys(mod);\n` +
++            `      var defaultOnly = keys.length === 1 && keys[0] === 'default';\n` +
++            `      var esModuleOnly = keys.length === 2 && keys.indexOf('default') !== -1 && keys.indexOf('__esModule') !== -1;\n` +
++            `      if (mod.__esModule || defaultOnly || esModuleOnly) return mod.default;\n` +
++            `    }\n` +
++            `  } catch (e) {}\n` +
++            `  return mod;\n` +
++            `};\n` +
++            `var __ns_cjs_static = Object.create(null);\n` +
++            `${staticRequireEntries}${staticRequireEntries ? '\n' : ''}` +
++            `var module = { exports: {} }; var exports = module.exports;\n` +
+             `var __ns_cjs_require_base = (typeof globalThis.__nsBaseRequire === 'function' ? globalThis.__nsBaseRequire : (typeof globalThis.__nsRequire === 'function' ? globalThis.__nsRequire : (typeof globalThis.require === 'function' ? globalThis.require : undefined)));\n` +
+             `var __ns_cjs_require_kind = (typeof globalThis.__nsBaseRequire === 'function' ? 'base-require' : (typeof globalThis.__nsRequire === 'function' ? 'vendor-require' : 'global-require'));\n` +
+             `var require = function(spec) {\n` +
++            `  if (Object.prototype.hasOwnProperty.call(__ns_cjs_static, spec)) return __ns_cjs_static[spec];\n` +
+             `  if (!__ns_cjs_require_base) { throw new Error('require is not defined'); }\n` +
+             // Resolve relative specifiers against the HTTP-served module's URL
+             // before delegating to NS's runtime require. Keeps ./sibling and

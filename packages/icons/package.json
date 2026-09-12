@@ -1,0 +1,19 @@
+{
+  "name": "@reactive-ns/icons",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./runtime": "./src/runtime.ts",
+    "./types": "./src/types.d.ts",
+    "./vite": "./src/vite.ts"
+  },
+  "dependencies": {
+    "unplugin-icons": "^23.0.1"
+  },
+  "peerDependencies": {
+    "vite": ">=8"
+  },
+  "devDependencies": {
+    "vite": "^8.2.2"
+  }
+}

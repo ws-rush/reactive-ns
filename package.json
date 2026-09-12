@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.10.0",
   "scripts": {
-    "react": "pnpm --filter @reactive-ns/react exec ns"
+    "react": "pnpm --filter @reactive-ns/react run"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
