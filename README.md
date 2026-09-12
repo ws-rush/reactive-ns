@@ -33,6 +33,10 @@ An opinionated NativeScript + React 19 starter template powered by Vite.
 
 - 🦾 TypeScript - fully typed components, custom JSX intrinsic elements, and NativeScript definitions
 
+- 🧪 [Vitest](https://vitest.dev/) - fast unit testing, available through `pnpm react test`
+
+- 🤖 Agent-ready - comprehensive [AGENTS.md](./AGENTS.md) context and built-in NativeScript skills for AI coding assistants
+
 <br>
 
 ## Try it now!
@@ -52,14 +56,30 @@ pnpm install
 Run the app on an Android device or emulator:
 
 ```bash
-pnpm react run android
+pnpm react ns run android
 ```
 
 Run on iOS (macOS required):
 
 ```bash
-pnpm react run ios
+pnpm react ns run ios
 ```
+
+### NativeScript commands
+
+Use `pnpm react ns` to run NativeScript CLI commands for the React app:
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm react ns prepare android` | Sync native Android project files and install native dependencies. |
+| `pnpm react ns run android` | Build, install, and launch the app on a connected device or emulator. |
+| `pnpm react ns build android` | Create a production Android build without launching it. |
+| `pnpm react ns debug android` | Launch the app with the NativeScript debugging tools attached. |
+| `pnpm react ns clean` | Remove generated build artifacts before a fresh build. |
+
+Replace `android` with `ios` on macOS where supported.
+
+Run unit tests with `pnpm react test` (or `pnpm react test -- --run` for a single run).
 
 ### Android Toolchain with mise
 
