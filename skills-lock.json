@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "skills": {
+    "ns-android-canvas-custom-view": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-android-canvas-custom-view/SKILL.md",
+      "computedHash": "f5712dcd604fb4c9f0651022d2c7a22ab899569bea3eec64932e15317d1492b5"
+    },
+    "ns-android-java-interop-gotchas": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-android-java-interop-gotchas/SKILL.md",
+      "computedHash": "67b8286204a20e1cf8ca0a4c8fe4a113c0b849fe32a8a47eab04489af3378de5"
+    },
+    "ns-animated-panel-height": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-animated-panel-height/SKILL.md",
+      "computedHash": "52a65d7e866c4c7423169e55172d1da1c39ae1820a61b2a03128cee8b9922b2f"
+    },
+    "ns-app-icons-and-launch-assets": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-app-icons-and-launch-assets/SKILL.md",
+      "computedHash": "dfa88e6e926bf4a828c08aeae46a85972339c3ebec4a111836986d8271075c70"
+    },
+    "ns-clgeocoder-place-and-timezone": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-clgeocoder-place-and-timezone/SKILL.md",
+      "computedHash": "a4947c56bbc73984ea301886e56808f008a7737b3de765ef5d634a81c978638a"
+    },
+    "ns-corelocation-direct": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-corelocation-direct/SKILL.md",
+      "computedHash": "1a2723f72b0940779c420cf208cc00b19cacc31424bb5569b9bb012bbe526017"
+    },
+    "ns-custom-view-platform-split": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-custom-view-platform-split/SKILL.md",
+      "computedHash": "a0e6f62a3b87cf83b77a8494984bc885d1a23a1c06382f1431a305421f7960ea"
+    },
+    "ns-haptics-direct": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-haptics-direct/SKILL.md",
+      "computedHash": "731b2ff3a20efb637370830515e91bbad4785943c6804f2abf0a46d2b2be52d7"
+    },
+    "ns-input-accessory": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-input-accessory/SKILL.md",
+      "computedHash": "58391ff4e0f385428fd14fbad86fc1648f5348b6425f4a4add5cd3e1b1e70918"
+    },
+    "ns-ios-bottom-sheet-native": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-ios-bottom-sheet-native/SKILL.md",
+      "computedHash": "d403efdd633c39aa876477014618380547844a5c957294965b8d8ce4be55f12c"
+    },
+    "ns-ios-cadisplaylink-render-loop": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-ios-cadisplaylink-render-loop/SKILL.md",
+      "computedHash": "3fc8d0416003534f003c5fd43231b9912c40245ef52035acc626e9d37b68393f"
+    },
+    "ns-ios-framework-typings": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-ios-framework-typings/SKILL.md",
+      "computedHash": "2d1fb4393a084f5d10bc7891e385a89d2668e994a98e74a72d41c2208051043a"
+    },
+    "ns-ios-scenekit-from-typescript": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-ios-scenekit-from-typescript/SKILL.md",
+      "computedHash": "ed2d5a8552760a1cfbfc50256ce465636c177c703113dfeb85bc2359c5d2828f"
+    },
+    "ns-ios-simulator-automation": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-ios-simulator-automation/SKILL.md",
+      "computedHash": "c41b3cb07a879c5d104473ed7e940ab998df5cef6d5b3069893c8d82b547df0e"
+    },
+    "ns-iss-tracking-satellite-js": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-iss-tracking-satellite-js/SKILL.md",
+      "computedHash": "249f52f3008311f9061a5342d704a67aef327b5073b0711d84b00f7bab74b39e"
+    },
+    "ns-liquid-glass-panel": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-liquid-glass-panel/SKILL.md",
+      "computedHash": "69e794b9edb2e60e5824a048a7723445732e2cdc9c8805fdaa1e8cc1c87973b3"
+    },
+    "ns-no-intl-native-formatting": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-no-intl-native-formatting/SKILL.md",
+      "computedHash": "9c9ec5d40b3155f0de55ada6e46f78be260062af548f47a1c89c341c358fee02"
+    },
+    "ns-norrix-ota": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-norrix-ota/SKILL.md",
+      "computedHash": "f47537624a7adff2d1153eb77a47c3f7ceabeeff71a16c685d5bc374b88f523e"
+    },
+    "ns-solar-terminator-math": {
+      "source": "nstudio/nativescript-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ns-solar-terminator-math/SKILL.md",
+      "computedHash": "39a21fb35ef39dc89c29bda6e6dc39ccb6501cb9a4c458d20a93bcd33e68ccea"
+    }
+  }
+}
