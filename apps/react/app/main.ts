@@ -64,8 +64,14 @@ try {
 if (typeof __DEV__ !== 'undefined' && __DEV__) {
   onHmrUpdate(async () => {
     try {
-      for (const [path, load] of Object.entries(screenLoaders)) {
-        registerScreen(path, await load());
+      const updates = await Promise.all(
+        Object.entries(screenLoaders).map(async ([path, load]) => [
+          path,
+          await load(),
+        ] as const)
+      );
+      for (const [path, module] of updates) {
+        registerScreen(path, module);
       }
       refreshModuleFrames();
     } catch (error) {

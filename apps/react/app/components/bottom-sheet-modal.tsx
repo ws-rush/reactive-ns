@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   useCallback,
+  useSyncExternalStore,
   type ReactNode,
   type ReactPortal,
 } from 'react';
@@ -24,6 +25,29 @@ export function createPortal(
   return reconciler.createPortal(children, container, null, key);
 }
 
+interface NativeContainerStore {
+  getSnapshot: () => any;
+  subscribe: (listener: () => void) => () => void;
+  publish: (container: any) => void;
+}
+
+function createNativeContainerStore(): NativeContainerStore {
+  let container: any = null;
+  const listeners = new Set<() => void>();
+
+  return {
+    getSnapshot: () => container,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    publish: (nextContainer) => {
+      container = nextContainer;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
 export interface BottomSheetModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -34,232 +58,40 @@ export interface BottomSheetModalProps {
   /** Maximum percentage of screen height when expanded (default: 0.88 = 88%) */
   maxHeightRatio?: number;
   className?: string;
-  children: ReactNode | ((helpers: { close: () => void; expand: () => void; collapse: () => void; isExpanded: boolean }) => ReactNode);
+  children: ReactNode;
 }
 
-export function BottomSheetModal({
-  isOpen,
-  onClose,
+interface BottomSheetViewProps {
+  container: any;
+  sheetRef: any;
+  backdropRef: any;
+  sheetHeight: number;
+  isExpanded: boolean;
+  className: string;
+  title?: string;
+  subtitle?: string;
+  onPan: (args: PanGestureEventData) => void;
+  animateDismiss: () => void;
+  expand: () => void;
+  collapse: () => void;
+  children: ReactNode;
+}
+
+function BottomSheetView({
+  container,
+  sheetRef,
+  backdropRef,
+  sheetHeight,
+  isExpanded,
+  className,
   title,
   subtitle,
-  initialHeightRatio = 0.55,
-  maxHeightRatio = 0.88,
-  className = '',
+  onPan,
+  animateDismiss,
+  expand,
+  collapse,
   children,
-}: BottomSheetModalProps) {
-  const [container, setContainer] = useState<any>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  const screenH = Screen.mainScreen.heightDIPs || 750;
-  const maxHeight = Math.round(screenH * Math.min(0.95, maxHeightRatio));
-  const mediumHeight = Math.round(screenH * Math.max(0.35, initialHeightRatio));
-
-  const [sheetHeight, setSheetHeight] = useState(mediumHeight);
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const sheetRef = useRef<any>(null);
-  const backdropRef = useRef<any>(null);
-  const isClosingRef = useRef(false);
-
-  const dragStartYRef = useRef(0);
-  const startHeightRef = useRef(mediumHeight);
-  const currentHeightRef = useRef(mediumHeight);
-  currentHeightRef.current = sheetHeight;
-
-  // Mount the overlay into the current routed Page, above its screen content.
-  useEffect(() => {
-    if (!isOpen) {
-      setContainer(null);
-      isClosingRef.current = false;
-      return;
-    }
-
-    const target = Frame.topmost()?.currentPage?.content
-      ?? (document.body as any)?.content
-      ?? document.body;
-    if (!target) return;
-
-    const overlay = document.createElement('GridLayout');
-    overlay.rows = '*';
-    overlay.columns = '*';
-    overlay.height = '100%';
-    overlay.width = '100%';
-    if (target.rows && target.rows.length > 1) {
-      overlay.row = 0;
-      overlay.rowSpan = 10;
-      overlay.col = 0;
-    }
-
-    target.appendChild(overlay);
-    setContainer(overlay);
-    setSheetHeight(mediumHeight);
-    setIsExpanded(false);
-
-    return () => {
-      try {
-        if (overlay.parentNode) {
-          (overlay.parentNode as any).removeChild(overlay);
-        }
-      } catch {
-        // The Page may already have been removed by a native back navigation.
-      }
-    };
-  }, [isOpen, mediumHeight]);
-
-  // Entrance animation
-  useEffect(() => {
-    if (!container || !isOpen) return;
-
-    const sheet = sheetRef.current;
-    const backdrop = backdropRef.current;
-
-    if (backdrop) {
-      backdrop.opacity = 0;
-      backdrop.animate({
-        opacity: 1,
-        duration: 220,
-        curve: CoreTypes.AnimationCurve.easeOut,
-      }).catch(() => {});
-    }
-
-    if (sheet) {
-      sheet.translateY = mediumHeight;
-      sheet.animate({
-        translate: { x: 0, y: 0 },
-        duration: 280,
-        curve: CoreTypes.AnimationCurve.easeOut,
-      }).catch(() => {});
-    }
-  }, [container, isOpen, mediumHeight]);
-
-  // Smooth dismiss animation
-  const animateDismiss = useCallback(() => {
-    if (isClosingRef.current) return;
-    isClosingRef.current = true;
-
-    const sheet = sheetRef.current;
-    const backdrop = backdropRef.current;
-
-    const animations: Promise<any>[] = [];
-
-    if (sheet) {
-      const exitDistance = (sheet.height || currentHeightRef.current || mediumHeight) + 60;
-      animations.push(
-        sheet.animate({
-          translate: { x: 0, y: exitDistance },
-          duration: 220,
-          curve: CoreTypes.AnimationCurve.easeIn,
-        })
-      );
-    }
-
-    if (backdrop) {
-      animations.push(
-        backdrop.animate({
-          opacity: 0,
-          duration: 200,
-          curve: CoreTypes.AnimationCurve.easeIn,
-        })
-      );
-    }
-
-    Promise.all(animations)
-      .catch(() => {})
-      .finally(() => {
-        onCloseRef.current?.();
-      });
-  }, [mediumHeight]);
-
-  // Snap to expanded or collapsed
-  const expand = useCallback(() => {
-    setSheetHeight(maxHeight);
-    setIsExpanded(true);
-    if (sheetRef.current) {
-      sheetRef.current.height = maxHeight;
-      sheetRef.current.translateY = 0;
-    }
-  }, [maxHeight]);
-
-  const collapse = useCallback(() => {
-    setSheetHeight(mediumHeight);
-    setIsExpanded(false);
-    if (sheetRef.current) {
-      sheetRef.current.height = mediumHeight;
-      sheetRef.current.translateY = 0;
-    }
-  }, [mediumHeight]);
-
-  // Pan gesture tracking for drag-to-resize and drag-down-to-close
-  const onPan = useCallback(
-    (args: PanGestureEventData) => {
-      const sheet = sheetRef.current;
-      if (!sheet || isClosingRef.current) return;
-
-      if (args.state === 1) {
-        // Drag began
-        dragStartYRef.current = args.deltaY;
-        startHeightRef.current = currentHeightRef.current;
-      } else if (args.state === 2) {
-        // Drag in progress
-        const delta = args.deltaY - dragStartYRef.current;
-
-        if (delta < 0) {
-          // Dragging UP -> expand height
-          const newH = Math.min(maxHeight, startHeightRef.current - delta);
-          sheet.height = newH;
-          sheet.translateY = 0;
-        } else {
-          // Dragging DOWN
-          if (startHeightRef.current > mediumHeight + 20) {
-            // Shrink from expanded height down to mediumHeight
-            const newH = Math.max(mediumHeight, startHeightRef.current - delta);
-            sheet.height = newH;
-            sheet.translateY = 0;
-          } else {
-            // Pull down from medium height -> translate sheet down
-            sheet.height = mediumHeight;
-            sheet.translateY = Math.max(0, delta);
-          }
-        }
-      } else if (args.state === 3 || args.state === 0) {
-        // Drag ended / cancelled
-        const currentY = sheet.translateY || 0;
-        const currentH = typeof sheet.height === 'number' ? sheet.height : currentHeightRef.current;
-
-        if (currentY > 80) {
-          // Dragged down past threshold -> CLOSE
-          animateDismiss();
-        } else if (currentY > 0) {
-          // Snap back up to 0 translateY
-          sheet.animate({
-            translate: { x: 0, y: 0 },
-            duration: 180,
-            curve: CoreTypes.AnimationCurve.easeOut,
-          }).catch(() => {});
-        } else {
-          // Check snap point between medium and max
-          const midPoint = (maxHeight + mediumHeight) / 2;
-          if (currentH > midPoint) {
-            expand();
-          } else {
-            collapse();
-          }
-        }
-      }
-    },
-    [maxHeight, mediumHeight, animateDismiss, expand, collapse]
-  );
-
-  if (!isOpen || !container) {
-    return null;
-  }
-
-  const content =
-    typeof children === 'function'
-      ? children({ close: animateDismiss, expand, collapse, isExpanded })
-      : children;
-
+}: BottomSheetViewProps) {
   return createPortal(
     <gridlayout rows="*" columns="*" height="100%" width="100%">
       {/* Dimmed Backdrop */}
@@ -370,10 +202,258 @@ export function BottomSheetModal({
 
         {/* Content Area */}
         <gridlayout row="1" height="100%">
-          {content}
+          {children}
         </gridlayout>
       </gridlayout>
     </gridlayout>,
     container
+  );
+}
+
+function BottomSheetModalSession({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  initialHeightRatio = 0.55,
+  maxHeightRatio = 0.88,
+  className = '',
+  children,
+}: BottomSheetModalProps) {
+  const [containerStore] = useState(createNativeContainerStore);
+  const container = useSyncExternalStore(
+    containerStore.subscribe,
+    containerStore.getSnapshot,
+    containerStore.getSnapshot,
+  );
+
+  const screenH = Screen.mainScreen.heightDIPs || 750;
+  const maxHeight = Math.round(screenH * Math.min(0.95, maxHeightRatio));
+  const mediumHeight = Math.round(screenH * Math.max(0.35, initialHeightRatio));
+
+  const [sheetHeight, setSheetHeight] = useState(mediumHeight);
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const sheetRef = useRef<any>(null);
+  const backdropRef = useRef<any>(null);
+  const isClosingRef = useRef(false);
+
+  const dragStartYRef = useRef(0);
+  const startHeightRef = useRef(mediumHeight);
+
+
+  // Mount the overlay into the current routed Page, above its screen content.
+  useEffect(() => {
+    if (!isOpen) {
+      containerStore.publish(null);
+      isClosingRef.current = false;
+      return;
+    }
+
+    const target = Frame.topmost()?.currentPage?.content
+      ?? (document.body as any)?.content
+      ?? document.body;
+    if (!target) return;
+
+    const overlay = document.createElement('GridLayout');
+    overlay.rows = '*';
+    overlay.columns = '*';
+    overlay.height = '100%';
+    overlay.width = '100%';
+    if (target.rows && target.rows.length > 1) {
+      overlay.row = 0;
+      overlay.rowSpan = 10;
+      overlay.col = 0;
+    }
+
+    target.appendChild(overlay);
+    containerStore.publish(overlay);
+
+    return () => {
+      try {
+        if (overlay.parentNode) {
+          (overlay.parentNode as any).removeChild(overlay);
+        }
+      } catch {
+        // The Page may already have been removed by a native back navigation.
+      }
+      containerStore.publish(null);
+    };
+  }, [containerStore, isOpen, mediumHeight]);
+
+  // Entrance animation
+  useEffect(() => {
+    if (!container || !isOpen) return;
+
+    const sheet = sheetRef.current;
+    const backdrop = backdropRef.current;
+
+    if (backdrop) {
+      backdrop.opacity = 0;
+      backdrop.animate({
+        opacity: 1,
+        duration: 220,
+        curve: CoreTypes.AnimationCurve.easeOut,
+      }).catch(() => {});
+    }
+
+    if (sheet) {
+      sheet.translateY = mediumHeight;
+      sheet.animate({
+        translate: { x: 0, y: 0 },
+        duration: 280,
+        curve: CoreTypes.AnimationCurve.easeOut,
+      }).catch(() => {});
+    }
+  }, [container, isOpen, mediumHeight]);
+
+  // Smooth dismiss animation
+  const animateDismiss = useCallback(() => {
+    if (isClosingRef.current) return;
+    isClosingRef.current = true;
+
+    const sheet = sheetRef.current;
+    const backdrop = backdropRef.current;
+
+    const animations: Promise<any>[] = [];
+
+    if (sheet) {
+      const exitDistance = (sheet.height || sheetHeight || mediumHeight) + 60;
+      animations.push(
+        sheet.animate({
+          translate: { x: 0, y: exitDistance },
+          duration: 220,
+          curve: CoreTypes.AnimationCurve.easeIn,
+        })
+      );
+    }
+
+    if (backdrop) {
+      animations.push(
+        backdrop.animate({
+          opacity: 0,
+          duration: 200,
+          curve: CoreTypes.AnimationCurve.easeIn,
+        })
+      );
+    }
+
+    Promise.all(animations)
+      .catch(() => {})
+      .finally(() => {
+        onClose();
+      });
+  }, [mediumHeight, onClose, sheetHeight]);
+
+  // Snap to expanded or collapsed
+  const expand = useCallback(() => {
+    setSheetHeight(maxHeight);
+    setIsExpanded(true);
+    if (sheetRef.current) {
+      sheetRef.current.height = maxHeight;
+      sheetRef.current.translateY = 0;
+    }
+  }, [maxHeight]);
+
+  const collapse = useCallback(() => {
+    setSheetHeight(mediumHeight);
+    setIsExpanded(false);
+    if (sheetRef.current) {
+      sheetRef.current.height = mediumHeight;
+      sheetRef.current.translateY = 0;
+    }
+  }, [mediumHeight]);
+
+  // Pan gesture tracking for drag-to-resize and drag-down-to-close
+  const onPan = useCallback(
+    (args: PanGestureEventData) => {
+      const sheet = sheetRef.current;
+      if (!sheet || isClosingRef.current) return;
+
+      if (args.state === 1) {
+        // Drag began
+        dragStartYRef.current = args.deltaY;
+        startHeightRef.current = sheetHeight;
+      } else if (args.state === 2) {
+        // Drag in progress
+        const delta = args.deltaY - dragStartYRef.current;
+
+        if (delta < 0) {
+          // Dragging UP -> expand height
+          const newH = Math.min(maxHeight, startHeightRef.current - delta);
+          sheet.height = newH;
+          sheet.translateY = 0;
+        } else {
+          // Dragging DOWN
+          if (startHeightRef.current > mediumHeight + 20) {
+            // Shrink from expanded height down to mediumHeight
+            const newH = Math.max(mediumHeight, startHeightRef.current - delta);
+            sheet.height = newH;
+            sheet.translateY = 0;
+          } else {
+            // Pull down from medium height -> translate sheet down
+            sheet.height = mediumHeight;
+            sheet.translateY = Math.max(0, delta);
+          }
+        }
+      } else if (args.state === 3 || args.state === 0) {
+        // Drag ended / cancelled
+        const currentY = sheet.translateY || 0;
+        const currentH = typeof sheet.height === 'number' ? sheet.height : sheetHeight;
+
+        if (currentY > 80) {
+          // Dragged down past threshold -> CLOSE
+          animateDismiss();
+        } else if (currentY > 0) {
+          // Snap back up to 0 translateY
+          sheet.animate({
+            translate: { x: 0, y: 0 },
+            duration: 180,
+            curve: CoreTypes.AnimationCurve.easeOut,
+          }).catch(() => {});
+        } else {
+          // Check snap point between medium and max
+          const midPoint = (maxHeight + mediumHeight) / 2;
+          if (currentH > midPoint) {
+            expand();
+          } else {
+            collapse();
+          }
+        }
+      }
+    },
+    [maxHeight, mediumHeight, sheetHeight, animateDismiss, expand, collapse]
+  );
+
+  if (!isOpen || !container) {
+    return null;
+  }
+
+  return (
+    <BottomSheetView
+      container={container}
+      sheetRef={sheetRef}
+      backdropRef={backdropRef}
+      sheetHeight={sheetHeight}
+      isExpanded={isExpanded}
+      className={className}
+      title={title}
+      subtitle={subtitle}
+      onPan={onPan}
+      animateDismiss={animateDismiss}
+      expand={expand}
+      collapse={collapse}
+    >
+      {children}
+    </BottomSheetView>
+  );
+}
+
+export function BottomSheetModal(props: BottomSheetModalProps) {
+  return (
+    <BottomSheetModalSession
+      key={props.isOpen ? 'open' : 'closed'}
+      {...props}
+    />
   );
 }
