@@ -1,0 +1,168 @@
+diff --git a/index.d.ts b/index.d.ts
+index a0793cdb7573c7cfe4b9e149c332faf83dac4401..d639079f269b5d994c7ed520ff6b6c5507a72d37 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -1,3 +1,25 @@
++import type { Frame } from '@nativescript/core';
++import type { Accessor } from 'solid-js';
++
++export type ScreenContext = Record<string, unknown>;
++export interface ScreenProps {
++  context: Accessor<ScreenContext>;
++}
++export type ScreenModule = { default: (props: ScreenProps) => any };
++
++/** Register a Solid screen factory under an actual NativeScript module name. */
++export function registerScreen(moduleName: string, module: ScreenModule): void;
++
++/**
++ * Observe one active root Frame and dispose retained and queued screens on exit.
++ * Repeated setup for the same Frame returns the same idempotent teardown.
++ * Tear down before setting up a different root Frame. Nested Frames are not supported.
++ */
++export function setupNavigation(frame: Frame): () => void;
++
++/** Replace the current registered screen, retaining native history and context. */
++export function refreshCurrentScreen(frame: Frame): void;
++
+ export type AnyNode = any;
+ 
+ /** Mount a Solid tree into a NativeScript host element. Returns a disposer. */
+diff --git a/src/index.js b/src/index.js
+index 8a83f52a2d4abba8db14ffb389b54842771fe4b6..0b0b59bffeca6eb6016be57bb5917df339dc2d51 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -1 +1,2 @@
+ export * from './renderer.js'
++export { registerScreen, setupNavigation, refreshCurrentScreen } from './navigation.js'
+diff --git a/src/navigation.js b/src/navigation.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f64dc3215a7db0fb21793a45767a66d117d89d8
+--- /dev/null
++++ b/src/navigation.js
+@@ -0,0 +1,85 @@
++import { Application, Frame, Page } from '@nativescript/core';
++import { document } from 'dominative';
++import { createComponent, render } from './renderer.js';
++import { createSignal, runWithOwner } from 'solid-js';
++
++const pages = new Map();
++let activeNavigation;
++
++export function registerScreen(moduleName, module) {
++  if (typeof module.default !== 'function') {
++    throw new Error(`[navigation] ${moduleName} must default-export a Solid screen component.`);
++  }
++  globalThis.registerModule(moduleName, () => ({
++    createPage() {
++      const fragment = document.createDocumentFragment();
++      const [context, setContext] = createSignal({});
++      const dispose = runWithOwner(null, () =>
++        render(() => createComponent(module.default, { context }), fragment));
++      const page = fragment.firstChild;
++      if (!(page instanceof Page) || page.nextSibling) {
++        dispose();
++        throw new Error(`[navigation] ${moduleName} must return exactly one synchronous <page> root.`);
++      }
++      const mount = { moduleName, visited: false, dispose: () => {} };
++      const navigatingTo = args => {
++        mount.visited = true;
++        const value = args.context;
++        setContext(value && typeof value === 'object' && !Array.isArray(value)
++          ? value : { context: value });
++      };
++      page.on(Page.navigatingToEvent, navigatingTo);
++      mount.dispose = () => {
++        page.off(Page.navigatingToEvent, navigatingTo);
++        dispose();
++      };
++      pages.set(page, mount);
++      return page;
++    },
++  }));
++}
++
++// Forward navigation retains the previous Page for Back until Core removes it.
++function pruneScreens(frame) {
++  const retained = new Set([frame.currentPage, ...frame.backStack.map(entry => entry.resolvedPage)]);
++  for (const [page, mount] of pages) {
++    if (mount.visited && !retained.has(page)) {
++      mount.dispose();
++      pages.delete(page);
++    }
++  }
++}
++
++export function setupNavigation(frame) {
++  if (activeNavigation) {
++    if (activeNavigation.frame === frame) return activeNavigation.teardown;
++    throw new Error('[navigation] Only one active root Frame is supported. Tear it down before setting up another.');
++  }
++  const navigatedTo = () => pruneScreens(frame);
++  let disposed = false;
++  const teardown = () => {
++    if (disposed) return;
++    disposed = true;
++    frame.off(Frame.navigatedToEvent, navigatedTo);
++    Application.off(Application.exitEvent, teardown);
++    activeNavigation = undefined;
++    const mounts = [...pages.values()];
++    pages.clear();
++    for (const mount of mounts) mount.dispose();
++  };
++  activeNavigation = { frame, teardown };
++  frame.on(Frame.navigatedToEvent, navigatedTo);
++  Application.on(Application.exitEvent, teardown);
++  return teardown;
++}
++
++export function refreshCurrentScreen(frame) {
++  const page = frame.currentPage;
++  const mount = page && pages.get(page);
++  if (!mount) return;
++  frame.replacePage({
++    moduleName: mount.moduleName,
++    context: page.navigationContext,
++    animated: false,
++  });
++}
+diff --git a/src/renderer.js b/src/renderer.js
+index 4ccd9629b703bf4a9f66403ec5b33d687b601fcf..2ddd360e22d544f914a7054d25c85d8f821b7188 100644
+--- a/src/renderer.js
++++ b/src/renderer.js
+@@ -1,5 +1,18 @@
+ import './dom.js'
+ import { createRenderer } from '@solidjs/universal'
++import { runWithOwner } from 'solid-js'
++
++const eventHandlers = new WeakMap()
++const getEventHandler = original => {
++	let handler = eventHandlers.get(original)
++	if (!handler) {
++		handler = function (...args) {
++			return runWithOwner(null, () => original.apply(this, args))
++		}
++		eventHandlers.set(original, handler)
++	}
++	return handler
++}
+ 
+ // eslint-disable-next-line max-params
+ const setProperty = (node, name, value, prev) => {
+@@ -8,12 +21,12 @@ const setProperty = (node, name, value, prev) => {
+ 
+ 	if (name.startsWith('on:')) {
+ 		const eventName = name.slice(3)
+-		if (prev) node.removeEventListener(eventName, prev)
+-		if (value) node.addEventListener(eventName, value)
++		if (prev) node.removeEventListener(eventName, getEventHandler(prev))
++		if (value) node.addEventListener(eventName, getEventHandler(value))
+ 	} else if (name.startsWith('oncapture:')) {
+ 		const eventName = name.slice(10)
+-		if (prev) node.removeEventListener(eventName, prev, true)
+-		if (value) node.addEventListener(eventName, value, true)
++		if (prev) node.removeEventListener(eventName, getEventHandler(prev), true)
++		if (value) node.addEventListener(eventName, getEventHandler(value), true)
+ 	} else {
+ 		if (process.env.NODE_ENV !== 'production' && name.startsWith('on')) {
+ 			console.warn(`[DOMiSOLID] Can not register '${name}' as an event handler.

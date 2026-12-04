@@ -4,7 +4,8 @@
   "private": true,
   "packageManager": "pnpm@10.10.0",
   "scripts": {
-    "react": "pnpm --filter @reactive-ns/react run"
+    "react": "pnpm --filter @reactive-ns/react run",
+    "solid": "pnpm --filter @reactive-ns/solid run"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -14,7 +15,8 @@
     ],
     "patchedDependencies": {
       "@nativescript-community/react@19.0.0": "patches/@nativescript-community__react@19.0.0.patch",
-      "@nativescript/vite@8.0.4": "patches/@nativescript__vite@8.0.4.patch"
+      "@nativescript/vite@8.0.4": "patches/@nativescript__vite@8.0.4.patch",
+      "@nativescript-community/solid-js@2.0.1": "patches/@nativescript-community__solid-js@2.0.1.patch"
     }
   }
 }

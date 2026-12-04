@@ -14,9 +14,23 @@ function escapeTemplateLiteral(str: string): string {
   return str.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
 }
 
-const compile = (svg: string): string => {
+const compile = (svg: string, framework: 'react' | 'solid'): string => {
   const normalized = normalizeColors(svg);
   const escaped = escapeTemplateLiteral(normalized);
+
+  if (framework === 'solid') {
+    return `\
+import { createElement, spread, mergeProps } from "@nativescript-community/solid-js";
+
+const src = \`${escaped}\`;
+
+export default function NsIcon(props) {
+  const view = createElement("svgview");
+  spread(view, mergeProps({ src, width: 24, height: 24, stretch: "aspectFit" }, props));
+  return view;
+}
+`;
+  }
 
   return `\
 import React from "react";
@@ -74,11 +88,14 @@ function nativeScriptIconsHmrMiddleware(): Plugin {
   };
 }
 
-export function nativeScriptIcons(collections: Record<string, string>): PluginOption[] {
+export function nativeScriptIcons(
+  collections: Record<string, string>,
+  options: { framework?: 'react' | 'solid' } = {},
+): PluginOption[] {
   return [
     Icons({
       compiler: {
-        compiler: compile,
+        compiler: (svg: string) => compile(svg, options.framework ?? 'react'),
         extension: '.js',
       },
       customCollections: Object.fromEntries(

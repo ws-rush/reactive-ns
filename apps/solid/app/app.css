@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@source './**/*.{css,xml,html,vue,svelte,ts,tsx}';
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Regular";
+  --font-ibm-plex-arabic: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Regular";
+  --font-ibm-plex-arabic-light: "IBM Plex Sans Arabic Light", "IBMPlexSansArabic-Light";
+  --font-ibm-plex-arabic-medium: "IBM Plex Sans Arabic Medium", "IBMPlexSansArabic-Medium";
+  --font-ibm-plex-arabic-semibold: "IBM Plex Sans Arabic SemiBold", "IBMPlexSansArabic-SemiBold";
+  --font-ibm-plex-arabic-bold: "IBM Plex Sans Arabic", "IBMPlexSansArabic-Bold";
+}
+
+@custom-variant dark (&:is(.ns-dark *));
+@custom-variant android (&:is(.ns-android *));
+@custom-variant ios (&:is(.ns-ios *));
+
+@layer base {
+  page,
+  Page {
+    font-family: var(--font-ibm-plex-arabic);
+  }
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+  listview,
+  ListView {
+    separator-color: transparent;
+    padding: 0;
+    margin: 0;
+  }
+  button,
+  Button {
+    android-elevation: 0;
+    vertical-align: middle;
+  }
+}
+
+@utility elevation-1 {
+  android-elevation: 1;
+}
+
+@utility elevation-2 {
+  android-elevation: 2;
+}
+
+@utility elevation-3 {
+  android-elevation: 3;
+}
+
+@utility shadow-card {
+  box-shadow: 0 2 8 rgba(0, 0, 0, 0.06);
+}
+
+@utility shadow-card-dark {
+  box-shadow: 0 2 8 rgba(0, 0, 0, 0.3);
+}

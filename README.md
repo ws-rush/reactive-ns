@@ -65,6 +65,19 @@ Run on iOS (macOS required):
 pnpm react ns run ios
 ```
 
+### Solid 2 template
+
+A second starter lives in [`apps/solid`](./apps/solid/README.md), using Solid 2
+with the React template's native layouts, Tailwind styles, fonts, and Vuesax icons.
+NativeScript owns Frame and Page navigation. Requires Node >=22.12.
+
+```bash
+pnpm solid ns run android
+pnpm solid ns run ios # macOS required
+pnpm solid typecheck
+pnpm solid test --run
+```
+
 ### NativeScript commands
 
 Use `pnpm react ns` to run NativeScript CLI commands for the React app:
